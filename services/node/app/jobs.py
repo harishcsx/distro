@@ -17,6 +17,7 @@ from torch.utils.data import DataLoader
 from ml.data.dataset import ChestXrayDataset, preprocess
 from ml.data.partition import load_manifest
 from ml.labels import LABELS
+from ml.memory import release
 from ml.models.calibration import sigmoid
 from ml.models.densenet import build_model
 from ml.models.metrics import compute_metrics
@@ -255,15 +256,34 @@ def run_external(rt, version: str | None = None, n: int = 300) -> dict:
     return {"version": version, **report}
 
 
+def run_local_eval(rt, version: str | None = None, n: int = 600) -> dict:
+    """Score a registry version on this node's own validation data (its own scanner).
+
+    Gives per-site numbers for any version, the centralised baseline included.
+    Only the scalar metrics are returned; nothing is sent to the aggregator.
+    """
+    model, _temp, _thr, version = _model_for(rt, version)
+    df = rt.val_manifest()
+    if len(df) > n:
+        df = df.sample(n, random_state=0)
+    ds = ChestXrayDataset.for_node(rt.node_dir, df.reset_index(drop=True), image_size=rt.image_size)
+    out = predict(model, DataLoader(ds, batch_size=32))
+    res = compute_metrics(out["y"], sigmoid(out["logits"]))
+    release()
+    return {"version": version, "node_id": rt.node_id, "n": res["n"], "mean_auroc": res["mean_auroc"],
+            "mean_auprc": res["mean_auprc"], "per_class_auroc": {k: v["auroc"] for k, v in res["per_class"].items()}}
+
+
 JOBS = {
+    "local_eval": run_local_eval,
     "mia": run_mia,
     "label_errors": run_label_errors,
     "global_test": run_global_test,
     "xai_sanity": run_xai_sanity,
     "external": run_external,
 }
-HOSPITAL_JOBS = {"mia", "label_errors"}
-RESEARCH_JOBS = {"global_test", "xai_sanity", "external", "mia"}
+HOSPITAL_JOBS = {"mia", "label_errors", "local_eval"}
+RESEARCH_JOBS = {"global_test", "xai_sanity", "external", "mia", "local_eval"}
 
 
 def load_manifest_safe(node_dir: Path, split: str) -> pd.DataFrame:

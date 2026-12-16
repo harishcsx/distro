@@ -1,0 +1,381 @@
+{
+  "baseline": "baseline",
+  "federated": "s5-r4",
+  "federated_meta": {
+    "strategy": "fedavg",
+    "participants": [
+      "research-institute",
+      "hospital-c",
+      "hospital-a",
+      "hospital-b"
+    ],
+    "excluded": [
+      "hospital-c"
+    ],
+    "session_id": 5,
+    "round": 4
+  },
+  "synthetic_data": true,
+  "global_test": {
+    "baseline": {
+      "version": "baseline",
+      "n": 469,
+      "mean_auroc": 0.9806602949038217,
+      "mean_auprc": 0.8423022928289379,
+      "ece": 0.07803050869915862,
+      "per_class_auroc": {
+        "Atelectasis": 0.9858585858585859,
+        "Cardiomegaly": 1.0,
+        "Effusion": 0.9990718051533378,
+        "Infiltration": 0.9343552882499634,
+        "Mass": 0.9795971522833825,
+        "Nodule": 0.9738643844634627,
+        "Pneumonia": 0.9029317565902932,
+        "Pneumothorax": 0.9958524027459954,
+        "Consolidation": 0.9580178173719376,
+        "Edema": 1.0,
+        "Emphysema": 0.9998983119788488,
+        "Fibrosis": 1.0,
+        "Pleural_Thickening": 0.9997966239576979,
+        "Hernia": 1.0
+      },
+      "per_class_sensitivity": {
+        "Atelectasis": 0.9272727272727272,
+        "Cardiomegaly": 1.0,
+        "Effusion": 0.9850746268656716,
+        "Infiltration": 0.8823529411764706,
+        "Mass": 0.9615384615384616,
+        "Nodule": 0.7714285714285715,
+        "Pneumonia": 0.8888888888888888,
+        "Pneumothorax": 0.96875,
+        "Consolidation": 1.0,
+        "Edema": 1.0,
+        "Emphysema": 0.9545454545454546,
+        "Fibrosis": 1.0,
+        "Pleural_Thickening": 1.0,
+        "Hernia": 1.0
+      },
+      "per_class_specificity": {
+        "Atelectasis": 0.9323671497584541,
+        "Cardiomegaly": 1.0,
+        "Effusion": 0.9925373134328358,
+        "Infiltration": 0.8802992518703242,
+        "Mass": 0.9345372460496614,
+        "Nodule": 0.9493087557603687,
+        "Pneumonia": 0.8292682926829268,
+        "Pneumothorax": 0.9816933638443935,
+        "Consolidation": 0.8730512249443207,
+        "Edema": 1.0,
+        "Emphysema": 0.9977628635346756,
+        "Fibrosis": 1.0,
+        "Pleural_Thickening": 0.9865771812080537,
+        "Hernia": 0.9935622317596566
+      },
+      "fairness": {
+        "sex:F": {
+          "n": 204,
+          "mean_auroc": 0.9784903416055181,
+          "ece": 0.07662845436259311
+        },
+        "sex:M": {
+          "n": 265,
+          "mean_auroc": 0.9824995435782272,
+          "ece": 0.07910982548376713
+        },
+        "age:40-59": {
+          "n": 115,
+          "mean_auroc": 0.9777121058281055,
+          "ece": 0.08841728888085452
+        },
+        "age:60+": {
+          "n": 183,
+          "mean_auroc": 0.9854083168023197,
+          "ece": 0.06660161626135445
+        },
+        "age:<40": {
+          "n": 171,
+          "mean_auroc": 0.9750652141111184,
+          "ece": 0.08327616864251564
+        }
+      },
+      "reported_to_aggregator": true
+    },
+    "s5-r4": {
+      "version": "s5-r4",
+      "n": 469,
+      "mean_auroc": 0.975202924779367,
+      "mean_auprc": 0.8312387386921278,
+      "ece": 0.12692035779008667,
+      "per_class_auroc": {
+        "Atelectasis": 0.9812033377250768,
+        "Cardiomegaly": 1.0,
+        "Effusion": 0.9978094601618771,
+        "Infiltration": 0.9315681384773361,
+        "Mass": 0.9820281298836603,
+        "Nodule": 0.9439104674127715,
+        "Pneumonia": 0.8951712244395171,
+        "Pneumothorax": 0.9799771167048055,
+        "Consolidation": 0.9455456570155903,
+        "Edema": 1.0,
+        "Emphysema": 0.9978645515558268,
+        "Fibrosis": 1.0,
+        "Pleural_Thickening": 0.9977628635346757,
+        "Hernia": 1.0
+      },
+      "per_class_sensitivity": {
+        "Atelectasis": 0.8545454545454545,
+        "Cardiomegaly": 1.0,
+        "Effusion": 0.8656716417910447,
+        "Infiltration": 0.7647058823529411,
+        "Mass": 0.9230769230769231,
+        "Nodule": 0.8285714285714286,
+        "Pneumonia": 0.7222222222222222,
+        "Pneumothorax": 0.875,
+        "Consolidation": 1.0,
+        "Edema": 0.9473684210526315,
+        "Emphysema": 0.9545454545454546,
+        "Fibrosis": 1.0,
+        "Pleural_Thickening": 0.9090909090909091,
+        "Hernia": 1.0
+      },
+      "per_class_specificity": {
+        "Atelectasis": 0.9758454106280193,
+        "Cardiomegaly": 0.967816091954023,
+        "Effusion": 1.0,
+        "Infiltration": 0.9152119700748129,
+        "Mass": 0.9413092550790068,
+        "Nodule": 0.880184331797235,
+        "Pneumonia": 0.8736141906873615,
+        "Pneumothorax": 1.0,
+        "Consolidation": 0.7973273942093542,
+        "Edema": 1.0,
+        "Emphysema": 0.9865771812080537,
+        "Fibrosis": 1.0,
+        "Pleural_Thickening": 1.0,
+        "Hernia": 0.9935622317596566
+      },
+      "fairness": {
+        "sex:F": {
+          "n": 204,
+          "mean_auroc": 0.9715802129404477,
+          "ece": 0.1282643275130196
+        },
+        "sex:M": {
+          "n": 265,
+          "mean_auroc": 0.978330004425534,
+          "ece": 0.12588575616236675
+        },
+        "age:40-59": {
+          "n": 115,
+          "mean_auroc": 0.9670469170418449,
+          "ece": 0.13448813970790746
+        },
+        "age:60+": {
+          "n": 183,
+          "mean_auroc": 0.9815132631279369,
+          "ece": 0.11324141808359461
+        },
+        "age:<40": {
+          "n": 171,
+          "mean_auroc": 0.9711971099514832,
+          "ece": 0.13646977890848705
+        }
+      },
+      "reported_to_aggregator": true
+    }
+  },
+  "per_site": {
+    "hospital-a": {
+      "baseline": {
+        "version": "baseline",
+        "node_id": "hospital-a",
+        "n": 131,
+        "mean_auroc": 0.986345089202926,
+        "mean_auprc": 0.882565475930458,
+        "per_class_auroc": {
+          "Atelectasis": 1.0,
+          "Cardiomegaly": 1.0,
+          "Effusion": 0.9989680082559339,
+          "Infiltration": 0.9177631578947368,
+          "Mass": 0.9901574803149606,
+          "Nodule": 0.9837398373983739,
+          "Pneumonia": 0.9297235023041475,
+          "Pneumothorax": 1.0,
+          "Consolidation": 0.9919354838709677,
+          "Edema": 1.0,
+          "Emphysema": 0.9965437788018433,
+          "Fibrosis": 1.0,
+          "Pleural_Thickening": 1.0,
+          "Hernia": 1.0
+        }
+      },
+      "s5-r4": {
+        "version": "s5-r4",
+        "node_id": "hospital-a",
+        "n": 131,
+        "mean_auroc": 0.9866923205823568,
+        "mean_auprc": 0.8708224950209065,
+        "per_class_auroc": {
+          "Atelectasis": 0.9984848484848484,
+          "Cardiomegaly": 1.0,
+          "Effusion": 0.9948400412796697,
+          "Infiltration": 0.9511278195488722,
+          "Mass": 0.9763779527559054,
+          "Nodule": 0.9827235772357723,
+          "Pneumonia": 0.9297235023041475,
+          "Pneumothorax": 1.0,
+          "Consolidation": 0.9804147465437789,
+          "Edema": 1.0,
+          "Emphysema": 1.0,
+          "Fibrosis": 1.0,
+          "Pleural_Thickening": 1.0,
+          "Hernia": 1.0
+        }
+      }
+    },
+    "hospital-b": {
+      "baseline": {
+        "version": "baseline",
+        "node_id": "hospital-b",
+        "n": 62,
+        "mean_auroc": 0.9724478208135666,
+        "mean_auprc": 0.837063454767872,
+        "per_class_auroc": {
+          "Atelectasis": 0.9610389610389611,
+          "Cardiomegaly": 1.0,
+          "Effusion": 1.0,
+          "Infiltration": 0.9350649350649352,
+          "Mass": 1.0,
+          "Nodule": 0.8688524590163934,
+          "Pneumonia": 0.9439655172413792,
+          "Pneumothorax": 1.0,
+          "Consolidation": 0.96045197740113,
+          "Edema": 1.0,
+          "Emphysema": null,
+          "Fibrosis": 1.0,
+          "Pleural_Thickening": 1.0,
+          "Hernia": null
+        }
+      },
+      "s5-r4": {
+        "version": "s5-r4",
+        "node_id": "hospital-b",
+        "n": 62,
+        "mean_auroc": 0.9709332015876099,
+        "mean_auprc": 0.7602824055029936,
+        "per_class_auroc": {
+          "Atelectasis": 0.9402597402597404,
+          "Cardiomegaly": 1.0,
+          "Effusion": 0.9741379310344828,
+          "Infiltration": 0.9376623376623378,
+          "Mass": 0.9482758620689655,
+          "Nodule": 0.9836065573770492,
+          "Pneumonia": 0.9181034482758621,
+          "Pneumothorax": 1.0,
+          "Consolidation": 0.9491525423728813,
+          "Edema": 1.0,
+          "Emphysema": null,
+          "Fibrosis": 1.0,
+          "Pleural_Thickening": 1.0,
+          "Hernia": null
+        }
+      }
+    },
+    "hospital-c": {
+      "baseline": {
+        "version": "baseline",
+        "node_id": "hospital-c",
+        "n": 46,
+        "mean_auroc": 0.9701667849694166,
+        "mean_auprc": 0.8331771733557448,
+        "per_class_auroc": {
+          "Atelectasis": 1.0,
+          "Cardiomegaly": 1.0,
+          "Effusion": 1.0,
+          "Infiltration": 0.9177631578947368,
+          "Mass": 0.9890109890109889,
+          "Nodule": 1.0,
+          "Pneumonia": 0.9204545454545454,
+          "Pneumothorax": 1.0,
+          "Consolidation": 0.8522727272727273,
+          "Edema": 1.0,
+          "Emphysema": 0.9625,
+          "Fibrosis": null,
+          "Pleural_Thickening": 1.0,
+          "Hernia": null
+        }
+      },
+      "s5-r4": {
+        "version": "s5-r4",
+        "node_id": "hospital-c",
+        "n": 46,
+        "mean_auroc": 0.9596977664488374,
+        "mean_auprc": 0.8116314736850452,
+        "per_class_auroc": {
+          "Atelectasis": 0.9963369963369964,
+          "Cardiomegaly": 1.0,
+          "Effusion": 0.9833333333333334,
+          "Infiltration": 0.9309210526315789,
+          "Mass": 0.9926739926739927,
+          "Nodule": 0.9767441860465116,
+          "Pneumonia": 0.8068181818181819,
+          "Pneumothorax": 1.0,
+          "Consolidation": 0.8295454545454545,
+          "Edema": 1.0,
+          "Emphysema": 1.0,
+          "Fibrosis": null,
+          "Pleural_Thickening": 1.0,
+          "Hernia": null
+        }
+      }
+    },
+    "research-institute": {
+      "baseline": {
+        "version": "baseline",
+        "node_id": "research-institute",
+        "n": 321,
+        "mean_auroc": 0.9826255369691669,
+        "mean_auprc": 0.8602097433338916,
+        "per_class_auroc": {
+          "Atelectasis": 0.9827750285496764,
+          "Cardiomegaly": 1.0,
+          "Effusion": 0.9999025341130604,
+          "Infiltration": 0.9516479839384306,
+          "Mass": 0.9771838331160365,
+          "Nodule": 0.9659713168187745,
+          "Pneumonia": 0.9462074303405573,
+          "Pneumothorax": 0.998001998001998,
+          "Consolidation": 0.9436475409836066,
+          "Edema": 1.0,
+          "Emphysema": 1.0,
+          "Fibrosis": 1.0,
+          "Pleural_Thickening": 0.9983818770226537,
+          "Hernia": 0.9930379746835444
+        }
+      },
+      "s5-r4": {
+        "version": "s5-r4",
+        "node_id": "research-institute",
+        "n": 321,
+        "mean_auroc": 0.9777675321430361,
+        "mean_auprc": 0.8461342668554108,
+        "per_class_auroc": {
+          "Atelectasis": 0.9665017129805862,
+          "Cardiomegaly": 0.998632154882155,
+          "Effusion": 0.9975633528265107,
+          "Infiltration": 0.9509787518822151,
+          "Mass": 0.9762711864406779,
+          "Nodule": 0.9333767926988267,
+          "Pneumonia": 0.9411764705882353,
+          "Pneumothorax": 0.988011988011988,
+          "Consolidation": 0.9399590163934426,
+          "Edema": 1.0,
+          "Emphysema": 0.998172757475083,
+          "Fibrosis": 1.0,
+          "Pleural_Thickening": 1.0,
+          "Hernia": 0.9981012658227848
+        }
+      }
+    }
+  }
+}

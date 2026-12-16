@@ -503,7 +503,7 @@ def start_job(body: JobIn, db: Session = Depends(get_db), user: Principal = Depe
         raise HTTPException(403, "Requires role: researcher")
     if rt.model_version == "none" and not body.version:
         raise HTTPException(409, "No model loaded yet. Wait for the node to sync with the aggregator.")
-    params = {"version": body.version} if body.kind in ("global_test", "xai_sanity", "external") else {}
+    params = {"version": body.version} if body.kind in ("global_test", "xai_sanity", "external", "local_eval") else {}
     jid = jobs.submit(rt, body.kind, params, user.username)
     audit(db, user.username, user.role, f"job_{body.kind}_started", str(jid))
     return {"job_id": jid}
