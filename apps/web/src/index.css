@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #F7F5F1;
+  --surface: #FFFFFF;
+  --surface-2: #F1EEE8;
+  --border: #E4E0D8;
+  --text: #1C1B19;
+  --muted: #5C5850;
+  --primary: #1E5B45;
+  --primary-hover: #174A38;
+  --primary-soft: #E3EEE8;
+  --critical: #B42318;
+  --critical-soft: #FBE9E7;
+  --warning: #B7791F;
+  --warning-soft: #FBF1E1;
+  --normal: #2E7D4F;
+  --normal-soft: #E5F2EA;
+  color-scheme: light;
+}
+
+/* Reading-room dark theme (doctor study view). Contrast checked to WCAG AA. */
+.dark {
+  --bg: #121110;
+  --surface: #1C1A18;
+  --surface-2: #24221F;
+  --border: #2E2B27;
+  --text: #EDEAE4;
+  --muted: #B3ADA3;
+  --primary: #3E9A76;
+  --primary-hover: #4FAE88;
+  --primary-soft: #1D3229;
+  --critical: #F0766B;
+  --critical-soft: #3A1D1A;
+  --warning: #E2A84B;
+  --warning-soft: #36291A;
+  --normal: #5FBF86;
+  --normal-soft: #1C3024;
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg text-text font-sans text-base antialiased;
+}
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+::selection { background: var(--primary-soft); }
+/* Native controls (checkbox, radio, range, progress) default to the browser's blue. */
+input, progress { accent-color: var(--primary); }
+a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
