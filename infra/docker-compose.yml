@@ -51,6 +51,7 @@ services:
   data-init:
     image: radiofed-python:latest
     build: { context: .., dockerfile: infra/docker/python.Dockerfile }
+    user: "0"   # fresh volumes are root-owned; hand them to the app user (10001) below
     environment:
       KAGGLE_USERNAME: ${KAGGLE_USERNAME:-}
       KAGGLE_KEY: ${KAGGLE_KEY:-}
@@ -62,9 +63,13 @@ services:
         set -e
         python scripts/gen_certs.py --out /certs-agg --hosts aggregator,localhost,127.0.0.1
         cp /certs-agg/ca.crt /certs-public/ca.crt
-        if [ -f /nodes/hospital-a/manifests/train.csv ]; then echo "data already partitioned"; exit 0; fi
-        python scripts/download_data.py --out /raw --subset "$$SUBSET"
-        python scripts/partition.py --raw /raw --out /nodes
+        if [ -f /nodes/hospital-a/manifests/train.csv ]; then
+          echo "data already partitioned"
+        else
+          python scripts/download_data.py --out /raw --subset "$$SUBSET"
+          python scripts/partition.py --raw /raw --out /nodes
+        fi
+        chown -R 10001:10001 /raw /nodes /certs-agg /certs-public
     volumes:
       - raw:/raw
       - certs-agg:/certs-agg
@@ -177,6 +182,7 @@ services:
 
   # ------------------------------------------------------------ frontend
   web:
+    image: radiofed-web:latest
     build: { context: .., dockerfile: infra/docker/web.Dockerfile }
     restart: unless-stopped
     depends_on: [aggregator]

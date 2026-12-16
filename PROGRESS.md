@@ -7,7 +7,7 @@ Phase 8: Frontend (doctor first)
 
 ### Phase 1: Scaffold
 - [x] 1.1 Monorepo layout, pyproject (ruff/black/mypy), .gitignore, .env.example
-- [x] 1.2 Docker Compose + Dockerfiles (aggregator, node, web) — build verification pending
+- [x] 1.2 Docker Compose + Dockerfiles (aggregator, node, web)
 - [x] 1.3 CI workflow (lint, tests, web build)
 - [x] 1.4 README skeleton, docs/DECISIONS.md
 
@@ -76,7 +76,7 @@ Phase 8: Frontend (doctor first)
 - [x] 12.1 MODEL_CARD.md, PRIVACY.md, ARCHITECTURE.md, DEMO.md
 
 ## Acceptance criteria
-- [ ] `docker compose up` starts all 5 nodes + frontend from a clean clone
+- [x] `docker compose up` starts all 5 nodes + frontend from a clean clone (verified here except MLflow image: its registry blob host is blocked in this sandbox)
 - [x] No image/DICOM/patient identifier sent from hospital to aggregator (tested)
 - [x] Patient-level split verified by test; global test never used in training
 - [x] Federated mean AUROC reported next to centralised baseline, per class and per site
@@ -111,3 +111,4 @@ Phase 8: Frontend (doctor first)
 - 2026-12-16 Added node job local_eval (per-site scoring of any version). scripts/report_results.py → docs/results/RESULTS.md: global test mean AUROC baseline 0.981 vs federated s5-r4 0.975 (SYNTHETIC); per site 0.96–0.99.
 - 2026-12-16 DP round (σ=1.1, C=1): ε=4.78/10 per node at aggregator /api/nodes and hospital /api/admin/privacy.
 - 2026-12-16 Docs: README, ARCHITECTURE (mermaid), PRIVACY (MIA attack AUC 0.43 measured), MODEL_CARD, DEMO; CI workflow (python lint+tests, web lint/build/no-blue, compose config).
+- 2026-12-16 Docker: images built; compose up → data-init (SYNTHETIC 3000 imgs, partition, certs) → aggregator HTTPS + 4 nodes on Postgres all healthy; FL round over gRPC/TLS via nginx OK (8 transfers, only global_model/model_update); Playwright 5/5 against nginx UI.
