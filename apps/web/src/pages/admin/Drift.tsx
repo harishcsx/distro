@@ -14,7 +14,7 @@ export default function Drift() {
       <PageHeader title="Drift monitoring" subtitle="Nodes compute drift locally against their training reference and send only the scores. PSI < 0.1 stable, 0.1–0.25 moderate, > 0.25 major." />
       {q.isLoading && <Loading />}
       {q.isError && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
-      {q.data && Object.keys(q.data).length === 0 && <Empty title="No drift reports yet">Reports appear once a node has analysed at least 10 studies with the current model.</Empty>}
+      {q.data && Object.keys(q.data).length === 0 && <Empty title="No drift reports yet">Reports appear once a node has analysed at least 20 studies with the current model.</Empty>}
       <div className="grid gap-5 xl:grid-cols-2">
         {Object.entries(q.data ?? {}).map(([node, rows]) => {
           const last = rows[rows.length - 1];

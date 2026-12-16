@@ -306,7 +306,10 @@ export default function StudyView() {
             <Notice className="mt-auto" />
           </aside>
         </div>
-        {ai && <SignOffDialog open={signOpen} onOpenChange={setSignOpen} study={study} verdicts={verdicts} onDone={() => go(1)} />}
+        {ai && <SignOffDialog open={signOpen} onOpenChange={setSignOpen} study={study} verdicts={verdicts} onDone={() => {
+          setToast(`Signed ${study.accession}. ${idx < ids.length - 1 ? "Next study opened." : "Worklist complete."}`);
+          go(1);
+        }} />}
       </div>
     );
   }
@@ -407,7 +410,7 @@ export default function StudyView() {
       <Modal open={addOpen} onOpenChange={setAddOpen} title="Add a missing finding">
         <p className="mb-3 text-muted">Pick a finding the AI did not flag. Use arrow keys and Enter.</p>
         <select
-          autoFocus
+          data-autofocus
           size={Math.min(10, Math.max(2, negatives.length))}
           className="w-full rounded-md border border-border bg-surface p-1 text-[16px]"
           onKeyDown={(e) => {
@@ -535,7 +538,7 @@ function SignOffDialog({
         {m.isError && <ErrorState error={m.error} />}
         <div className="flex justify-end gap-2">
           <Button type="button" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" variant="primary" loading={m.isPending} autoFocus>
+          <Button type="submit" variant="primary" loading={m.isPending} data-autofocus>
             Confirm sign-off
           </Button>
         </div>

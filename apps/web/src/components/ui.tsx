@@ -166,6 +166,16 @@ export function Modal({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
         <Dialog.Content
+          // Radix focuses the first focusable element (the close button), so
+          // Enter would dismiss the dialog. Honour an explicit autoFocus target
+          // instead, e.g. "Confirm sign-off", for keyboard-only reading.
+          onOpenAutoFocus={(e) => {
+            const target = (e.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>("[data-autofocus]");
+            if (target) {
+              e.preventDefault();
+              target.focus();
+            }
+          }}
           className={clsx(
             "fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[92vw] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-lg border border-border bg-surface p-5 text-text",
             wide ? "max-w-3xl" : "max-w-lg",

@@ -47,7 +47,7 @@ export default function Login() {
                 <label
                   key={n.id}
                   className={clsx(
-                    "flex min-h-[56px] cursor-pointer flex-col justify-center rounded-md border px-3 py-2",
+                    "flex min-h-[56px] cursor-pointer flex-col justify-center rounded-md border px-3 py-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary",
                     node === n.id ? "border-primary bg-primary-soft" : "border-border hover:bg-surface-2",
                   )}
                 >

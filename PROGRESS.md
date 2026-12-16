@@ -69,7 +69,7 @@ Phase 8: Frontend (doctor first)
 
 ### Phase 11: Hardening
 - [x] 11.1 Unit + API tests green
-- [ ] 11.2 Playwright E2E per role
+- [x] 11.2 Playwright E2E per role
 - [ ] 11.3 Accessibility + performance pass
 
 ### Phase 12: Docs + demo
@@ -83,7 +83,7 @@ Phase 8: Frontend (doctor first)
 - [ ] Grad-CAM renders for every finding with opacity/toggle/threshold, no-blue colormap
 - [x] Simulated poisoned node detected + quarantined; global metric recovers
 - [ ] DP ε tracked per node, shown in admin + hospital-admin views
-- [ ] Doctor: login → read, corrected, signed-off emergency case, keyboard only
+- [x] Doctor: login → read, corrected, signed-off emergency case, keyboard only
 - [x] RBAC: Hospital A doctor cannot access Hospital B or admin endpoints (API test)
 - [x] Grep of frontend build finds no blue in theme tokens
 - [ ] Every screen has loading, empty, error states
@@ -107,3 +107,4 @@ Phase 8: Frontend (doctor first)
 - 2026-12-16 Docker Compose (5 Postgres, MLflow, TLS aggregator, per-node volumes), nginx, .env.example, gen_env.py.
 - 2026-12-16 Feedback loop: doctor.c signed 30 studies (76 corrections), next round used 140 local labels; hospital-c local val AUROC 0.905→0.942 (confounded with extra round; docs/results/feedback_scenario.json).
 - 2026-12-16 Drift: simulate-drift at hospital-b raised prediction-drift alert at aggregator; found false alarm from small-sample PSI, fixed with bias-corrected PSI + test. Rollback s6-r1→s5-r4 verified (200).
+- 2026-12-16 Playwright E2E (5 specs: doctor keyboard-only emergency read/correct/sign-off, doctor UI guard, hospital admin, platform admin, researcher) all pass. Fixed: sign-off dialog Enter hit the Close button (Radix initial focus) → data-autofocus; emergency sign-off confirmation; login node picker focus ring.

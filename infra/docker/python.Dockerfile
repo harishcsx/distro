@@ -4,15 +4,16 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     MALLOC_ARENA_MAX=2 FLWR_TELEMETRY_ENABLED=0 PYTHONPATH=/app
 
-RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 curl \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 COPY requirements.txt .
 # CPU wheels keep the image ~1.5 GB smaller. Set TORCH_INDEX="" to use PyPI's
 # default (CUDA) wheels, e.g. on a GPU host or where the PyTorch index is blocked.
 ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
-RUN pip install ${TORCH_INDEX:+--extra-index-url $TORCH_INDEX} -r requirements.txt
+RUN pip install ${TORCH_INDEX:+--extra-index-url $TORCH_INDEX} -r requirements.txt \
+    # grad-cam pulls the GUI OpenCV build, which needs libGL; swap in the headless one
+    && pip uninstall -y opencv-python && pip install "opencv-python-headless<5" \
+    && python -c "import cv2, torch, flwr, pytorch_grad_cam; print('deps ok', torch.__version__)"
+COPY infra/docker/healthcheck.py /usr/local/bin/healthcheck
 
 COPY ml ./ml
 COPY services ./services
