@@ -61,11 +61,11 @@ Phase 8: Frontend (doctor first)
 - [x] 8.7 Research views
 
 ### Phase 9: Feedback loop
-- [ ] 9.1 Corrections become local labels in next round; before/after metric
+- [x] 9.1 Corrections become local labels in next round; before/after metric
 
 ### Phase 10: Drift + registry ops
-- [ ] 10.1 Input/prediction/performance drift + alerts
-- [ ] 10.2 Compare/promote/rollback
+- [x] 10.1 Input/prediction/performance drift + alerts
+- [x] 10.2 Compare/promote/rollback
 
 ### Phase 11: Hardening
 - [x] 11.1 Unit + API tests green
@@ -105,3 +105,5 @@ Phase 8: Frontend (doctor first)
 - 2026-12-16 Frontend (all roles) built: tsc/eslint/vite build ok, check:no-blue passes. 44 Python tests green.
 - 2026-12-16 Fixed node OOM (malloc_trim after train/eval/inference, MALLOC_ARENA_MAX=2, float32 rogue scoring, launcher restart policy). demo_scenario: hospital-c label-flip flagged round 1 (z=7.3), quarantined; AUROC 0.899→0.743 poisoned round→0.974 after quarantine (docs/results/demo_scenario.json).
 - 2026-12-16 Docker Compose (5 Postgres, MLflow, TLS aggregator, per-node volumes), nginx, .env.example, gen_env.py.
+- 2026-12-16 Feedback loop: doctor.c signed 30 studies (76 corrections), next round used 140 local labels; hospital-c local val AUROC 0.905→0.942 (confounded with extra round; docs/results/feedback_scenario.json).
+- 2026-12-16 Drift: simulate-drift at hospital-b raised prediction-drift alert at aggregator; found false alarm from small-sample PSI, fixed with bias-corrected PSI + test. Rollback s6-r1→s5-r4 verified (200).

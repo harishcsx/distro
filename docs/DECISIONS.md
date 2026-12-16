@@ -37,3 +37,16 @@ Every non-obvious choice and every shortcut is recorded here, with the safer-for
 - Access tokens 15 min, refresh 8 h; Argon2 password hashing.
 - Audit log is append-only at the ORM level and **hash-chained** (tamper-evident); chain validity is shown in admin views.
 - Schema is created with SQLAlchemy `create_all` on startup; an Alembic environment is provided for production migrations.
+
+## Monitoring
+
+- **Drift PSI is bias-corrected.** Raw PSI on identical distributions is about (B-1)(1/n + 1/N); with 30 studies and 10 bins that is ~0.3, above the conventional 0.25 alert line. Seen live: hospital-b raised an input-drift alert at PSI 0.52 before any shift. We now use fewer bins at small n and subtract the expected floor (`ml/monitoring/drift.py::psi_corrected`), and report no drift below 20 inferences. Safer for clinicians: fewer false alarms means real alarms are not ignored.
+- **Feedback-loop evidence is reported with its confound.** `scripts/feedback_scenario.py` signs off 30 studies at hospital-c and runs one more round; local validation AUROC went 0.905 → 0.942 (SYNTHETIC data). That gain mixes one extra round of training with the new labels; we did not run an ablation at this sample size and say so in the UI-facing result (`docs/results/feedback_scenario.json`).
+
+## Infrastructure
+
+- **Compose secrets have dev defaults.** So `docker compose up` works from a clean clone, every secret falls back to a value prefixed `dev-only`/`rfk_dev_`. `scripts/gen_env.py` writes a `.env` (gitignored, mode 600) with random values; production deployments must use it or a secret manager.
+- **`data-init` mounts all node data volumes**, once, to stand in for each hospital's own PACS export. It exits before any node starts, never talks to the aggregator, and the nodes mount only their own volume, read-only.
+- **TLS:** the aggregator serves HTTPS and gRPC with a cert from `scripts/gen_certs.py`. Nodes and nginx get only `ca.crt` (a separate volume) and verify against it; only the aggregator mounts the private key.
+- **Schema management:** tables are created with SQLAlchemy `create_all` on start-up. Alembic is in the requirements but no migrations exist yet; the first schema change after a real deployment must add them.
+- **Memory:** nodes call `malloc_trim` after training, evaluation, inference batches and jobs, and run with `MALLOC_ARENA_MAX=2`; a node had been OOM-killed at 2.8 GB RSS. The local launcher and Compose both restart a crashed service.

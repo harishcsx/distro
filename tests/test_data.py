@@ -117,3 +117,17 @@ def test_bad_dicom_raises():
 
     with pytest.raises(ValueError):
         read_dicom(b"\0" * 128 + b"DICM" + b"garbage")
+
+
+def test_psi_corrected_is_quiet_on_same_distribution_and_loud_on_shift():
+    import numpy as np
+
+    from ml.monitoring.drift import psi, psi_corrected
+
+    rng = np.random.default_rng(0)
+    ref = rng.normal(0.5, 0.1, 400)
+    same = rng.normal(0.5, 0.1, 30)
+    shifted = rng.normal(0.75, 0.1, 30)
+    assert psi(ref, same) > 0.1  # the raw statistic is noisy at n=30
+    assert psi_corrected(ref, same) < 0.1
+    assert psi_corrected(ref, shifted) > 0.25

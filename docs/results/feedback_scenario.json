@@ -1,0 +1,19 @@
+{
+  "node": "hospital-c",
+  "signed": 30,
+  "corrections": 76,
+  "before": {
+    "session_id": 6,
+    "round": 1,
+    "local_val_auroc": 0.9049370097296964,
+    "corrections_used": 140
+  },
+  "after": {
+    "session_id": 7,
+    "round": 1,
+    "local_val_auroc": 0.9416378327065292,
+    "corrections_used": 140
+  },
+  "delta_auroc": 0.0367,
+  "note": "after = one more federated round that included the doctor labels; the gain mixes the extra round and the new labels (no ablation at this sample size). SYNTHETIC data."
+}

@@ -21,6 +21,22 @@ def psi(reference: np.ndarray, current: np.ndarray, bins: int = 10) -> float:
     return float(np.sum((c - r) * np.log(c / r)))
 
 
+def psi_corrected(reference: np.ndarray, current: np.ndarray) -> float:
+    """PSI with the small-sample noise floor removed.
+
+    With identical distributions the expected PSI is about (B-1)(1/n + 1/N), so
+    30 studies and 10 bins already score ~0.3 by chance. Bins shrink with n and
+    the expected floor is subtracted, so the usual 0.1/0.25 cut-offs keep their
+    meaning on a small hospital's traffic.
+    """
+    n, m = len(current), len(reference)
+    if n < 2 or m < 2:
+        return 0.0
+    bins = int(min(10, max(4, n // 10)))
+    floor = (bins - 1) * (1.0 / n + 1.0 / m)
+    return max(0.0, psi(reference, current, bins=bins) - floor)
+
+
 def ks(reference: np.ndarray, current: np.ndarray) -> dict:
     if len(reference) < 2 or len(current) < 2:
         return {"statistic": 0.0, "p_value": 1.0}

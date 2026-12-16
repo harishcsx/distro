@@ -46,6 +46,9 @@ from services.node.app.models import (
 log = logging.getLogger("node.runtime")
 
 
+MIN_DRIFT_SAMPLES = 20  # below this, drift statistics are noise; report 0
+
+
 class NodeRuntime:
     def __init__(self, settings: Settings, db: Database):
         self.s = settings
@@ -419,9 +422,11 @@ class NodeRuntime:
                                    .order_by(InferenceLog.id.desc()).limit(200)))
             verdicts = list(db.scalars(select(Correction).order_by(Correction.id.desc()).limit(200)))
         out: dict = {"inference_count": len(rows)}
-        if len(rows) >= 10:
-            out["input_psi"] = driftlib.psi(np.array(self.ref["intensity"]), np.array([r.mean_intensity for r in rows]))
-            out["embedding_psi"] = driftlib.psi(np.array(self.ref["proj"]), np.array([r.embedding_proj for r in rows]))
+        if len(rows) >= MIN_DRIFT_SAMPLES:
+            out["input_psi"] = driftlib.psi_corrected(np.array(self.ref["intensity"]),
+                                                      np.array([r.mean_intensity for r in rows]))
+            out["embedding_psi"] = driftlib.psi_corrected(np.array(self.ref["proj"]),
+                                                          np.array([r.embedding_proj for r in rows]))
             cur = np.zeros(len(LABELS))
             for r in rows:
                 for lab in json.loads(r.positives_json):
