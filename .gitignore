@@ -1,0 +1,37 @@
+# secrets
+.env
+*.env
+!.env.example
+**/.env.example.local
+kaggle.json
+.kaggle/
+infra/certs/*
+!infra/certs/.gitkeep
+# data and weights
+data/
+artifacts/
+runs/
+mlruns/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.dcm
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+*.db
+*.sqlite
+# node
+node_modules/
+apps/web/dist/
+apps/web/test-results/
+apps/web/playwright-report/
+# misc
+.DS_Store
+*.log
