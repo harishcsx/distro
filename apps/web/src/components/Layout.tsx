@@ -58,7 +58,7 @@ export function Layout({ children, dark }: { children: ReactNode; dark?: boolean
     <div className={clsx("flex h-full", dark && "dark")}>
       <aside className={clsx("w-60 shrink-0 flex-col border-r border-border bg-surface text-text", bare ? "hidden" : "flex")}>
         <div className="flex items-center gap-2 border-b border-border px-4 py-4">
-          <div className="grid h-8 w-8 place-items-center rounded bg-primary text-[13px] font-bold text-white">RF</div>
+          <div className="grid h-8 w-8 place-items-center rounded bg-primary text-[13px] font-bold text-primary-fg">RF</div>
           <div>
             <div className="font-semibold leading-tight">RadioFed</div>
             <div className="text-[12px] text-muted">by Irynt</div>

@@ -33,7 +33,7 @@ export default function Login() {
     <div className="flex min-h-full items-center justify-center bg-bg p-6">
       <div className="w-full max-w-[560px]">
         <div className="mb-6 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded bg-primary font-bold text-white">RF</div>
+          <div className="grid h-10 w-10 place-items-center rounded bg-primary font-bold text-primary-fg">RF</div>
           <div>
             <h1 className="text-[22px] font-semibold">RadioFed</h1>
             <p className="text-muted">Federated, explainable chest X-ray decision support</p>

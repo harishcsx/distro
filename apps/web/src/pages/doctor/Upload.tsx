@@ -47,7 +47,7 @@ export default function UploadPage() {
           </Button>
         </label>
         <div className="mt-4 flex items-start gap-2 text-muted">
-          <ShieldCheck className="mt-0.5 h-5 w-5 text-normal" aria-hidden />
+          <ShieldCheck className="mt-0.5 h-5 w-5 text-normal-ink" aria-hidden />
           DICOM headers are read through an allow-list of technical tags only (modality, view, size). Name, ID, dates, institution and all other tags are discarded; the image is stored as a plain PNG.
         </div>
         {m.isError && <div className="mt-4"><ErrorState error={m.error} /></div>}

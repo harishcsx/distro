@@ -72,7 +72,7 @@ export default function HPrivacy() {
       {out.data && (
         <>
           <div className={`flex items-start gap-3 rounded-lg border p-4 ${out.data.summary.image_payloads === 0 ? "border-normal bg-normal-soft" : "border-critical bg-critical-soft"}`}>
-            <ShieldCheck className="mt-0.5 h-6 w-6 text-normal" aria-hidden />
+            <ShieldCheck className="mt-0.5 h-6 w-6 text-normal-ink" aria-hidden />
             <div>
               <div className="font-semibold">{out.data.summary.image_payloads === 0 ? "Zero image, DICOM or patient-identifier payloads have left this hospital." : "Unexpected payloads detected"}</div>
               <div className="text-muted">{out.data.summary.statement} Every payload passes an allow-list guard; anything else is blocked and logged.</div>

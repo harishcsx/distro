@@ -1,7 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import {
-  AlertTriangle, ArrowLeft, Check, ChevronLeft, ChevronRight, Flag, Maximize2, PenSquare, Plus, ScanEye, Siren, X,
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Flag,
+  Maximize2,
+  PenSquare,
+  Plus,
+  ScanEye,
+  Siren,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -18,11 +29,21 @@ type Verdict = "agree" | "disagree" | "added";
 type Rect = { x: number; y: number; w: number; h: number };
 
 function ProbabilityBar({ f }: { f: Finding }) {
-  const tone = !f.positive ? "bg-warmgrey" : f.severity === "critical" ? "bg-critical" : f.severity === "urgent" ? "bg-warning" : "bg-primary";
+  const tone = !f.positive
+    ? "bg-warmgrey"
+    : f.severity === "critical"
+      ? "bg-critical"
+      : f.severity === "urgent"
+        ? "bg-warning"
+        : "bg-primary";
   return (
     <div className="relative h-2.5 w-full rounded bg-surface-2" aria-hidden>
       <div className={clsx("h-full rounded", tone)} style={{ width: `${Math.round(f.probability * 100)}%` }} />
-      <div className="absolute -top-1 h-[18px] w-0.5 bg-text" style={{ left: `${Math.round(f.threshold * 100)}%` }} title="Alert threshold" />
+      <div
+        className="absolute -top-1 h-[18px] w-0.5 bg-text"
+        style={{ left: `${Math.round(f.threshold * 100)}%` }}
+        title="Alert threshold"
+      />
     </div>
   );
 }
@@ -52,10 +73,12 @@ export default function StudyView() {
   useEffect(() => {
     let url: string | null = null;
     setImg(null);
-    blobUrl(`/api/studies/${id}/image`).then((u) => {
-      url = u;
-      setImg(u);
-    }).catch(() => setImg(null));
+    blobUrl(`/api/studies/${id}/image`)
+      .then((u) => {
+        url = u;
+        setImg(u);
+      })
+      .catch(() => setImg(null));
     return () => {
       if (url) URL.revokeObjectURL(url);
     };
@@ -135,8 +158,18 @@ export default function StudyView() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  if (q.isLoading) return <div className="p-6"><Loading what="Opening study and running AI" /></div>;
-  if (q.isError) return <div className="p-6"><ErrorState error={q.error} onRetry={() => q.refetch()} /></div>;
+  if (q.isLoading)
+    return (
+      <div className="p-6">
+        <Loading what="Opening study and running AI" />
+      </div>
+    );
+  if (q.isError)
+    return (
+      <div className="p-6">
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+      </div>
+    );
   if (!study) return null;
   const ai = study.ai;
   const level = URGENCY[study.urgency] ?? "normal";
@@ -149,8 +182,18 @@ export default function StudyView() {
       <span className="num text-[18px] font-semibold">{study.accession}</span>
       <span className="text-muted">{[study.sex, study.age != null ? `${study.age} y` : null, study.view].filter(Boolean).join(" · ")}</span>
       {ai && <Severity level={level} />}
-      {signed && <Badge tone="normal"><Check className="h-3.5 w-3.5" />Signed</Badge>}
-      {study.flagged && <Badge tone="critical"><Flag className="h-3.5 w-3.5" />Flagged</Badge>}
+      {signed && (
+        <Badge tone="normal">
+          <Check className="h-3.5 w-3.5" />
+          Signed
+        </Badge>
+      )}
+      {study.flagged && (
+        <Badge tone="critical">
+          <Flag className="h-3.5 w-3.5" />
+          Flagged
+        </Badge>
+      )}
       <div className="ml-auto flex items-center gap-2">
         <Button size="sm" variant="ghost" onClick={() => go(-1)} disabled={idx <= 0} aria-label="Previous study (K)">
           <ChevronLeft className="h-4 w-4" /> <Kbd>K</Kbd>
@@ -196,19 +239,23 @@ export default function StudyView() {
             Showing why: <b>{current.display}</b> <span className="num">({current.probability.toFixed(2)})</span>
             {current.caption && <span className="text-[#B3ADA3]"> · {current.caption}</span>}
           </div>
-          <div className="rounded bg-black/70 px-2 py-1 text-[12px] text-[#B3ADA3]">Heatmap shows where the model looked, not proof of disease.</div>
+          <div className="rounded bg-black/70 px-2 py-1 text-[12px] text-[#B3ADA3]">
+            Heatmap shows where the model looked, not proof of disease.
+          </div>
         </div>
       )}
     </div>
   );
 
   const warnings = ai && (ai.ood.flagged || !ai.quality.ok) && (
-    <div role="alert" className="flex items-start gap-2 rounded-md border border-warning bg-warning-soft p-3 text-warning">
+    <div role="alert" className="flex items-start gap-2 rounded-md border border-warning bg-warning-soft p-3 text-warning-ink">
       <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
       <div className="text-text">
-        <b className="text-warning">Image check:</b>{" "}
-        {[...ai.quality.issues, ai.ood.flagged ? "image looks unlike this model's training data (out-of-distribution)" : null].filter(Boolean).join("; ")}.
-        AI output on this image is unreliable; read it without relying on the AI.
+        <b className="text-warning-ink">Image check:</b>{" "}
+        {[...ai.quality.issues, ai.ood.flagged ? "image looks unlike this model's training data (out-of-distribution)" : null]
+          .filter(Boolean)
+          .join("; ")}
+        . AI output on this image is unreliable; read it without relying on the AI.
       </div>
     </div>
   );
@@ -218,46 +265,60 @@ export default function StudyView() {
     return (
       <li key={f.label}>
         <div
-          role="button"
-          tabIndex={0}
-          aria-pressed={i === selected}
-          onClick={() => setSelected(i)}
-          onKeyDown={(e) => e.key === " " && setSelected(i)}
           className={clsx(
             "rounded-md border p-3",
             i === selected ? "border-primary bg-primary-soft" : "border-border bg-surface hover:bg-surface-2",
           )}
         >
-          <div className="flex items-center gap-2">
-            <Kbd>{i + 1}</Kbd>
-            <span className={clsx("font-medium", big ? "text-[20px]" : "text-finding", !f.positive && "text-muted")}>{f.display}</span>
-            <span className={clsx("num ml-auto", big ? "text-[20px]" : "text-[16px]")}>{pct(f.probability)}</span>
-          </div>
-          <div className="mt-2">
-            <ProbabilityBar f={f} />
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {f.positive && <Severity level={f.severity} />}
-            {!f.positive && <span className="text-sm text-muted">Below alert threshold ({pct(f.threshold)})</span>}
-            {f.needs_review && (
-              <Badge tone="warning">
-                <ScanEye className="h-3.5 w-3.5" aria-hidden /> Needs radiologist review
-              </Badge>
-            )}
-            {v && (
-              <Badge tone={v === "agree" ? "normal" : v === "added" ? "primary" : "critical"}>
-                {v === "agree" ? <Check className="h-3.5 w-3.5" /> : v === "added" ? <Plus className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
-                {v === "agree" ? "You agreed" : v === "added" ? "You added" : "You disagreed"}
-              </Badge>
-            )}
-            {regions[f.label] && <Badge tone="primary">Region drawn</Badge>}
-          </div>
+          {/* The selectable summary is its own button; verdict controls sit beside it, not inside it. */}
+          <button type="button" aria-pressed={i === selected} onClick={() => setSelected(i)} className="block w-full rounded text-left">
+            <div className="flex items-center gap-2">
+              <Kbd>{i + 1}</Kbd>
+              <span className={clsx("font-medium", big ? "text-[20px]" : "text-finding", !f.positive && "text-muted")}>{f.display}</span>
+              <span className={clsx("num ml-auto", big ? "text-[20px]" : "text-[16px]")}>{pct(f.probability)}</span>
+            </div>
+            <div className="mt-2">
+              <ProbabilityBar f={f} />
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {f.positive && <Severity level={f.severity} />}
+              {!f.positive && <span className="text-sm text-muted">Below alert threshold ({pct(f.threshold)})</span>}
+              {f.needs_review && (
+                <Badge tone="warning">
+                  <ScanEye className="h-3.5 w-3.5" aria-hidden /> Needs radiologist review
+                </Badge>
+              )}
+              {v && (
+                <Badge tone={v === "agree" ? "normal" : v === "added" ? "primary" : "critical"}>
+                  {v === "agree" ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : v === "added" ? (
+                    <Plus className="h-3.5 w-3.5" />
+                  ) : (
+                    <X className="h-3.5 w-3.5" />
+                  )}
+                  {v === "agree" ? "You agreed" : v === "added" ? "You added" : "You disagreed"}
+                </Badge>
+              )}
+              {regions[f.label] && <Badge tone="primary">Region drawn</Badge>}
+            </div>
+          </button>
           {i === selected && !signed && (
-            <div className="mt-3 flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
-              <Button size="sm" variant={v === "agree" ? "primary" : "secondary"} onClick={() => setVerdict(f, "agree")} aria-label={`Agree with ${f.display}`}>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant={v === "agree" ? "primary" : "secondary"}
+                onClick={() => setVerdict(f, "agree")}
+                aria-label={`Agree with ${f.display}`}
+              >
                 <Check className="h-4 w-4" /> Agree <Kbd>A</Kbd>
               </Button>
-              <Button size="sm" variant={v === "disagree" ? "danger" : "secondary"} onClick={() => setVerdict(f, "disagree")} aria-label={`Disagree with ${f.display}`}>
+              <Button
+                size="sm"
+                variant={v === "disagree" ? "danger" : "secondary"}
+                onClick={() => setVerdict(f, "disagree")}
+                aria-label={`Disagree with ${f.display}`}
+              >
                 <X className="h-4 w-4" /> Disagree <Kbd>D</Kbd>
               </Button>
               {!big && (
@@ -302,14 +363,26 @@ export default function StudyView() {
                 Sign off <Kbd>S</Kbd>
               </Button>
             )}
-            {toast && <div role="status" className="rounded-md bg-normal-soft p-3 text-normal">{toast}</div>}
+            {toast && (
+              <div role="status" className="rounded-md bg-normal-soft p-3 text-normal-ink">
+                {toast}
+              </div>
+            )}
             <Notice className="mt-auto" />
           </aside>
         </div>
-        {ai && <SignOffDialog open={signOpen} onOpenChange={setSignOpen} study={study} verdicts={verdicts} onDone={() => {
-          setToast(`Signed ${study.accession}. ${idx < ids.length - 1 ? "Next study opened." : "Worklist complete."}`);
-          go(1);
-        }} />}
+        {ai && (
+          <SignOffDialog
+            open={signOpen}
+            onOpenChange={setSignOpen}
+            study={study}
+            verdicts={verdicts}
+            onDone={() => {
+              setToast(`Signed ${study.accession}. ${idx < ids.length - 1 ? "Next study opened." : "Worklist complete."}`);
+              go(1);
+            }}
+          />
+        )}
       </div>
     );
   }
@@ -323,25 +396,53 @@ export default function StudyView() {
           <div className="min-h-0 flex-1">{viewerBlock}</div>
           <div className="flex flex-wrap items-center gap-4 border-t border-border bg-surface px-4 py-2 text-[14px]">
             <label className="inline-flex min-h-[40px] items-center gap-2">
-              <input type="checkbox" className="h-5 w-5 accent-[var(--primary)]" checked={showHeat} onChange={(e) => setShowHeat(e.target.checked)} />
+              <input
+                type="checkbox"
+                className="h-5 w-5 accent-[var(--primary)]"
+                checked={showHeat}
+                onChange={(e) => setShowHeat(e.target.checked)}
+              />
               Heatmap <Kbd>H</Kbd>
             </label>
             <label className="inline-flex items-center gap-2">
               Opacity
-              <input type="range" min={0.1} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(+e.target.value)} aria-label="Heatmap opacity" />
+              <input
+                type="range"
+                min={0.1}
+                max={1}
+                step={0.05}
+                value={opacity}
+                onChange={(e) => setOpacity(+e.target.value)}
+                aria-label="Heatmap opacity"
+              />
               <span className="num w-10">{Math.round(opacity * 100)}%</span>
             </label>
             <label className="inline-flex items-center gap-2">
               Hide below
-              <input type="range" min={0} max={0.9} step={0.05} value={threshold} onChange={(e) => setThreshold(+e.target.value)} aria-label="Heatmap threshold" />
+              <input
+                type="range"
+                min={0}
+                max={0.9}
+                step={0.05}
+                value={threshold}
+                onChange={(e) => setThreshold(+e.target.value)}
+                aria-label="Heatmap threshold"
+              />
               <span className="num w-10">{Math.round(threshold * 100)}%</span>
             </label>
             <label className="inline-flex min-h-[40px] items-center gap-2">
-              <input type="checkbox" className="h-5 w-5 accent-[var(--primary)]" checked={contour} onChange={(e) => setContour(e.target.checked)} />
+              <input
+                type="checkbox"
+                className="h-5 w-5 accent-[var(--primary)]"
+                checked={contour}
+                onChange={(e) => setContour(e.target.checked)}
+              />
               Contour <Kbd>C</Kbd>
             </label>
             <span className="ml-auto flex items-center gap-1 text-muted">
-              <Button size="sm" variant="ghost" onClick={() => viewer.current?.cycleWindow()}>W/L <Kbd>W</Kbd></Button>
+              <Button size="sm" variant="ghost" onClick={() => viewer.current?.cycleWindow()}>
+                W/L <Kbd>W</Kbd>
+              </Button>
               <Button size="sm" variant="ghost" onClick={() => viewer.current?.reset()} aria-label="Reset view">
                 <Maximize2 className="h-4 w-4" /> <Kbd>0</Kbd>
               </Button>
@@ -357,7 +458,9 @@ export default function StudyView() {
               <>
                 <div className="flex items-center justify-between">
                   <h2 className="text-[16px] font-semibold">AI findings</h2>
-                  <span className="num text-[12px] text-muted">model {ai.model_version} · {ai.latency_ms} ms</span>
+                  <span className="num text-[12px] text-muted">
+                    model {ai.model_version} · {ai.latency_ms} ms
+                  </span>
                 </div>
                 <ol className="space-y-2" aria-label="Findings ranked by calibrated probability">
                   {visible.map((f, i) => findingRow(f, i))}
@@ -378,17 +481,22 @@ export default function StudyView() {
             )}
             {signed && study.report && (
               <section className="rounded-md border border-normal bg-normal-soft p-3">
-                <div className="font-medium text-normal">Signed by {study.report.doctor}</div>
+                <div className="font-medium text-normal-ink">Signed by {study.report.doctor}</div>
                 <div className="text-sm">
                   {new Date(study.report.ts).toLocaleString()} · AI version <span className="num">{study.report.ai_version}</span>
                 </div>
                 <div className="mt-1 text-sm">
-                  Final: {study.report.final_findings.map(label).join(", ") || "no finding"}. Added: {study.report.changes.added.map(label).join(", ") || "none"}; removed:{" "}
+                  Final: {study.report.final_findings.map(label).join(", ") || "no finding"}. Added:{" "}
+                  {study.report.changes.added.map(label).join(", ") || "none"}; removed:{" "}
                   {study.report.changes.removed.map(label).join(", ") || "none"}.
                 </div>
               </section>
             )}
-            {toast && <div role="status" className="rounded-md bg-normal-soft p-3 text-normal">{toast}</div>}
+            {toast && (
+              <div role="status" className="rounded-md bg-normal-soft p-3 text-normal-ink">
+                {toast}
+              </div>
+            )}
             {correct.isError && <ErrorState error={correct.error} />}
           </div>
           <div className="space-y-2 border-t border-border bg-surface p-4">
@@ -529,15 +637,21 @@ function SignOffDialog({
           <span className="mb-1 flex items-center gap-2 font-medium">
             Impression <Badge tone="warning">AI draft, edit freely</Badge>
           </span>
-          <textarea className="min-h-[110px] w-full rounded-md border border-border bg-surface p-2" value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea
+            className="min-h-[110px] w-full rounded-md border border-border bg-surface p-2"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
         </label>
         <p className="text-sm text-muted">
-          The report records AI version <span className="num">{study.ai_version}</span>, your changes and the time. <Kbd>Enter</Kbd> to confirm (
-          <Kbd>Ctrl+Enter</Kbd> inside the text box).
+          The report records AI version <span className="num">{study.ai_version}</span>, your changes and the time. <Kbd>Enter</Kbd> to
+          confirm (<Kbd>Ctrl+Enter</Kbd> inside the text box).
         </p>
         {m.isError && <ErrorState error={m.error} />}
         <div className="flex justify-end gap-2">
-          <Button type="button" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button type="button" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
           <Button type="submit" variant="primary" loading={m.isPending} data-autofocus>
             Confirm sign-off
           </Button>

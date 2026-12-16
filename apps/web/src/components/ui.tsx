@@ -22,7 +22,7 @@ export function Button({
         variant === "primary" && "bg-primary text-primary-fg hover:bg-primary-hover",
         variant === "secondary" && "border border-border bg-surface text-text hover:bg-surface-2",
         variant === "ghost" && "text-text hover:bg-surface-2",
-        variant === "danger" && "bg-critical text-white hover:opacity-90",
+        variant === "danger" && "bg-critical text-critical-fg hover:opacity-90",
         className,
       )}
       disabled={loading || rest.disabled}
@@ -60,7 +60,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
-const TONE = { critical: "text-critical", warning: "text-warning", normal: "text-normal" } as const;
+const TONE = { critical: "text-critical", warning: "text-warning-ink", normal: "text-normal-ink" } as const;
 
 export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "critical" | "warning" | "normal" }) {
   return (
@@ -74,9 +74,9 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
 
 const SEV = {
   critical: { cls: "bg-critical-soft text-critical border-critical", Icon: AlertOctagon, text: "Critical" },
-  urgent: { cls: "bg-warning-soft text-warning border-warning", Icon: AlertTriangle, text: "Urgent" },
+  urgent: { cls: "bg-warning-soft text-warning-ink border-warning", Icon: AlertTriangle, text: "Urgent" },
   routine: { cls: "bg-surface-2 text-muted border-border", Icon: CircleDashed, text: "Routine" },
-  normal: { cls: "bg-normal-soft text-normal border-normal", Icon: CheckCircle2, text: "No alert" },
+  normal: { cls: "bg-normal-soft text-normal-ink border-normal", Icon: CheckCircle2, text: "No alert" },
 } as const;
 
 /** Severity is always colour + icon + text (never colour alone). */
@@ -98,8 +98,8 @@ export function Badge({ children, tone = "neutral", className }: { children: Rea
         tone === "neutral" && "bg-surface-2 text-muted",
         tone === "primary" && "bg-primary-soft text-primary",
         tone === "critical" && "bg-critical-soft text-critical",
-        tone === "warning" && "bg-warning-soft text-warning",
-        tone === "normal" && "bg-normal-soft text-normal",
+        tone === "warning" && "bg-warning-soft text-warning-ink",
+        tone === "normal" && "bg-normal-soft text-normal-ink",
         className,
       )}
     >

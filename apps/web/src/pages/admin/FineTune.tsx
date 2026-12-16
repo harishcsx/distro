@@ -50,7 +50,7 @@ export default function FineTune() {
           ))}
         </Table>
         {save.isError && <ErrorState error={save.error} />}
-        {save.isSuccess && <p className="mt-2 text-normal">Saved. Nodes pick up the new calibration on their next heartbeat.</p>}
+        {save.isSuccess && <p className="mt-2 text-normal-ink">Saved. Nodes pick up the new calibration on their next heartbeat.</p>}
       </Card>
       <Card title="Launch a fine-tune round">
         <div className="grid max-w-3xl grid-cols-4 gap-3">

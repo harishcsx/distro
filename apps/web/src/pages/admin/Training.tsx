@@ -82,7 +82,7 @@ export default function Training() {
             {cfg.dp_enabled && (
               <div className="mt-2 grid grid-cols-3 gap-3">
                 {n("dp_noise_multiplier", "Noise multiplier σ", 0.1)}{n("dp_clip", "Clip norm C", 0.1)}{n("dp_budget", "ε budget per node", 0.5)}
-                <p className="col-span-3 text-sm text-warning">With only 4 sites, noise strong enough for a small ε dominates the update and the model will not learn. See docs/PRIVACY.md.</p>
+                <p className="col-span-3 text-sm text-warning-ink">With only 4 sites, noise strong enough for a small ε dominates the update and the model will not learn. See docs/PRIVACY.md.</p>
               </div>
             )}
           </fieldset>

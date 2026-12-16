@@ -12,12 +12,17 @@
   --primary: #1E5B45;
   --primary-hover: #174A38;
   --primary-soft: #E3EEE8;
+  --primary-fg: #FFFFFF;
+  --critical-fg: #FFFFFF;
   --critical: #B42318;
   --critical-soft: #FBE9E7;
   --warning: #B7791F;
   --warning-soft: #FBF1E1;
+  /* Text on light backgrounds: spec amber/green are < 4.5:1, so text uses darker inks (WCAG AA). */
+  --warning-ink: #8C5A10;
   --normal: #2E7D4F;
   --normal-soft: #E5F2EA;
+  --normal-ink: #256A42;
   color-scheme: light;
 }
 
@@ -32,12 +37,17 @@
   --primary: #3E9A76;
   --primary-hover: #4FAE88;
   --primary-soft: #1D3229;
+  /* Dark theme fills are lighter, so text on them is dark (white would be < 4.5:1). */
+  --primary-fg: #121110;
+  --critical-fg: #121110;
   --critical: #F0766B;
   --critical-soft: #3A1D1A;
   --warning: #E2A84B;
   --warning-soft: #36291A;
+  --warning-ink: #E2A84B;
   --normal: #5FBF86;
   --normal-soft: #1C3024;
+  --normal-ink: #5FBF86;
   color-scheme: dark;
 }
 
