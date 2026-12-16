@@ -90,7 +90,7 @@ def test_fit_and_evaluate_send_only_weights_and_scalars(tiny_data):
     _assert_clean(out, metrics, model, False, ids)
     assert metrics["eps_spent"] > 0
     loss, n_eval, emetrics = client.evaluate(out, {"round": 1})
-    for k, v in emetrics.items():
+    for v in emetrics.values():
         assert isinstance(v, (int, float, bool, str))
     kinds = {s[0] for s in ctx.sent}
     assert kinds <= {"model_update", "evaluation_metrics"}

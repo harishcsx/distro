@@ -1,0 +1,204 @@
+# RadioFed simulated network: 1 aggregator + 3 hospitals + 1 research node.
+#
+#   cp .env.example .env            # optional; add Kaggle credentials for real NIH data
+#   python scripts/gen_env.py       # optional; replaces the dev secrets with random ones
+#   docker compose -f infra/docker-compose.yml up --build
+#
+# Every node has its own data volume, state volume and Postgres. No two nodes
+# share a data volume. `data-init` plays the role of each hospital's own PACS
+# export: it is the only service that mounts several node volumes, it runs once
+# and exits, and it never talks to the aggregator.
+
+x-node: &node
+  build: { context: .., dockerfile: infra/docker/python.Dockerfile }
+  image: radiofed-python:latest
+  restart: unless-stopped
+  depends_on:
+    data-init: { condition: service_completed_successfully }
+    aggregator: { condition: service_healthy }
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+    interval: 10s
+    timeout: 5s
+    retries: 30
+  deploy:
+    resources:
+      limits: { memory: 3g }
+
+x-node-env: &node-env
+  RADIOFED_AGGREGATOR_URL: https://aggregator:8000
+  RADIOFED_DATA_DIR: /data
+  RADIOFED_STATE_DIR: /state
+  RADIOFED_CERTS_DIR: /certs
+  RADIOFED_IMAGE_SIZE: ${RADIOFED_IMAGE_SIZE:-224}
+  RADIOFED_TORCH_THREADS: ${RADIOFED_TORCH_THREADS:-1}
+  RADIOFED_CORS_ORIGINS: http://localhost:8088
+
+x-pg: &pg
+  image: postgres:16-alpine
+  restart: unless-stopped
+  environment: &pg-env
+    POSTGRES_USER: radiofed
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-radiofed-dev-only}
+    POSTGRES_DB: radiofed
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U radiofed"]
+    interval: 5s
+    retries: 20
+
+services:
+  # ------------------------------------------------------------ one-shot setup
+  data-init:
+    image: radiofed-python:latest
+    build: { context: .., dockerfile: infra/docker/python.Dockerfile }
+    environment:
+      KAGGLE_USERNAME: ${KAGGLE_USERNAME:-}
+      KAGGLE_KEY: ${KAGGLE_KEY:-}
+      SUBSET: ${RADIOFED_SUBSET:-3000}
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        python scripts/gen_certs.py --out /certs-agg --hosts aggregator,localhost,127.0.0.1
+        cp /certs-agg/ca.crt /certs-public/ca.crt
+        if [ -f /nodes/hospital-a/manifests/train.csv ]; then echo "data already partitioned"; exit 0; fi
+        python scripts/download_data.py --out /raw --subset "$$SUBSET"
+        python scripts/partition.py --raw /raw --out /nodes
+    volumes:
+      - raw:/raw
+      - certs-agg:/certs-agg
+      - certs-public:/certs-public
+      - data-hospital-a:/nodes/hospital-a
+      - data-hospital-b:/nodes/hospital-b
+      - data-hospital-c:/nodes/hospital-c
+      - data-research:/nodes/research-institute
+
+  # ------------------------------------------------------------ aggregator
+  aggregator:
+    image: radiofed-python:latest
+    build: { context: .., dockerfile: infra/docker/python.Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      data-init: { condition: service_completed_successfully }
+      pg-aggregator: { condition: service_healthy }
+    command: ["uvicorn", "services.aggregator.app.main:app", "--host", "0.0.0.0", "--port", "8000",
+              "--ssl-certfile", "/certs/server.crt", "--ssl-keyfile", "/certs/server.key"]
+    environment:
+      RADIOFED_DATA_DIR: /state
+      RADIOFED_DATABASE_URL: postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-aggregator/radiofed
+      RADIOFED_JWT_SECRET: ${AGGREGATOR_JWT_SECRET:-dev-only-aggregator-jwt-change-me}
+      RADIOFED_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-demo-pass}
+      RADIOFED_NODE_KEYS: hospital-a=${HOSPITAL_A_KEY:-rfk_dev_a},hospital-b=${HOSPITAL_B_KEY:-rfk_dev_b},hospital-c=${HOSPITAL_C_KEY:-rfk_dev_c},research-institute=${RESEARCH_KEY:-rfk_dev_r}
+      RADIOFED_FL_ADDRESS: 0.0.0.0:8080
+      RADIOFED_FL_PUBLIC_ADDRESS: aggregator:8080
+      RADIOFED_USE_TLS: "true"
+      RADIOFED_CERTS_DIR: /certs
+      RADIOFED_ARTIFACTS_DIR: /artifacts
+      RADIOFED_MLFLOW_URI: http://mlflow:5000
+      RADIOFED_CORS_ORIGINS: http://localhost:8088
+    volumes:
+      - state-aggregator:/state
+      - certs-agg:/certs:ro
+      - ../artifacts:/artifacts:ro   # optional centralised baseline
+    healthcheck:
+      test: ["CMD", "curl", "-fsSk", "https://localhost:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    ports: ["127.0.0.1:8000:8000"]
+
+  pg-aggregator: { <<: *pg, volumes: [pg-aggregator:/var/lib/postgresql/data] }
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.16.2
+    restart: unless-stopped
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000",
+              "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--default-artifact-root", "/mlflow/artifacts"]
+    volumes: [mlflow:/mlflow]
+    ports: ["127.0.0.1:5000:5000"]
+
+  # ------------------------------------------------------------ nodes
+  hospital-a:
+    <<: *node
+    environment:
+      <<: *node-env
+      RADIOFED_NODE_ID: hospital-a
+      RADIOFED_NODE_KIND: hospital
+      RADIOFED_DISPLAY_NAME: Hospital A
+      RADIOFED_NODE_API_KEY: ${HOSPITAL_A_KEY:-rfk_dev_a}
+      RADIOFED_JWT_SECRET: ${HOSPITAL_A_JWT_SECRET:-dev-only-hospital-a-jwt-change-me}
+      RADIOFED_DATABASE_URL: postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-hospital-a/radiofed
+    volumes: [data-hospital-a:/data:ro, state-hospital-a:/state, certs-public:/certs:ro]
+    ports: ["127.0.0.1:8001:8000"]
+  pg-hospital-a: { <<: *pg, volumes: [pg-hospital-a:/var/lib/postgresql/data] }
+
+  hospital-b:
+    <<: *node
+    environment:
+      <<: *node-env
+      RADIOFED_NODE_ID: hospital-b
+      RADIOFED_NODE_KIND: hospital
+      RADIOFED_DISPLAY_NAME: Hospital B
+      RADIOFED_NODE_API_KEY: ${HOSPITAL_B_KEY:-rfk_dev_b}
+      RADIOFED_JWT_SECRET: ${HOSPITAL_B_JWT_SECRET:-dev-only-hospital-b-jwt-change-me}
+      RADIOFED_DATABASE_URL: postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-hospital-b/radiofed
+    volumes: [data-hospital-b:/data:ro, state-hospital-b:/state, certs-public:/certs:ro]
+    ports: ["127.0.0.1:8002:8000"]
+  pg-hospital-b: { <<: *pg, volumes: [pg-hospital-b:/var/lib/postgresql/data] }
+
+  hospital-c:
+    <<: *node
+    environment:
+      <<: *node-env
+      RADIOFED_NODE_ID: hospital-c
+      RADIOFED_NODE_KIND: hospital
+      RADIOFED_DISPLAY_NAME: Hospital C
+      RADIOFED_NODE_API_KEY: ${HOSPITAL_C_KEY:-rfk_dev_c}
+      RADIOFED_JWT_SECRET: ${HOSPITAL_C_JWT_SECRET:-dev-only-hospital-c-jwt-change-me}
+      RADIOFED_DATABASE_URL: postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-hospital-c/radiofed
+    volumes: [data-hospital-c:/data:ro, state-hospital-c:/state, certs-public:/certs:ro]
+    ports: ["127.0.0.1:8003:8000"]
+  pg-hospital-c: { <<: *pg, volumes: [pg-hospital-c:/var/lib/postgresql/data] }
+
+  research-institute:
+    <<: *node
+    environment:
+      <<: *node-env
+      RADIOFED_NODE_ID: research-institute
+      RADIOFED_NODE_KIND: research
+      RADIOFED_DISPLAY_NAME: Research Institute
+      RADIOFED_NODE_API_KEY: ${RESEARCH_KEY:-rfk_dev_r}
+      RADIOFED_JWT_SECRET: ${RESEARCH_JWT_SECRET:-dev-only-research-jwt-change-me}
+      RADIOFED_DATABASE_URL: postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-research/radiofed
+    volumes: [data-research:/data:ro, state-research:/state, certs-public:/certs:ro]
+    ports: ["127.0.0.1:8004:8000"]
+  pg-research: { <<: *pg, volumes: [pg-research:/var/lib/postgresql/data] }
+
+  # ------------------------------------------------------------ frontend
+  web:
+    build: { context: .., dockerfile: infra/docker/web.Dockerfile }
+    restart: unless-stopped
+    depends_on: [aggregator]
+    volumes: [certs-public:/certs:ro]
+    ports: ["127.0.0.1:8088:80"]
+
+volumes:
+  raw:
+  certs-agg:
+  certs-public:
+  mlflow:
+  state-aggregator:
+  pg-aggregator:
+  data-hospital-a:
+  data-hospital-b:
+  data-hospital-c:
+  data-research:
+  state-hospital-a:
+  state-hospital-b:
+  state-hospital-c:
+  state-research:
+  pg-hospital-a:
+  pg-hospital-b:
+  pg-hospital-c:
+  pg-research:

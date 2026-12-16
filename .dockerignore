@@ -1,0 +1,12 @@
+.git
+.venv
+data
+runs
+artifacts
+**/__pycache__
+**/node_modules
+apps/web/dist
+apps/web/test-results
+.env
+**/kaggle.json
+infra/certs/*

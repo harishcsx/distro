@@ -22,6 +22,7 @@ from ml.fl.dp import clip_and_noise, epsilon
 from ml.fl.guard import check_outbound
 from ml.fl.params import expected_shapes, get_parameters, set_parameters, shared_keys
 from ml.labels import LABELS
+from ml.memory import release
 from ml.models.calibration import choose_thresholds, fit_temperature, sigmoid
 from ml.models.densenet import build_model
 from ml.models.metrics import compute_metrics
@@ -148,6 +149,8 @@ class RadioFedClient(NumPyClient):
             if key.endswith("running_var"):
                 out[i] = np.maximum(out[i], 1e-5)
         self.ctx.save_local_state({k: v.clone() for k, v in self.model.state_dict().items()})
+        del loader, ds
+        release()
         self.ctx.record_round(server_round, "fit", metrics)
         self._send("model_update", out, metrics, server_round, fedbn)
         return out, int(stats["samples"]), metrics
@@ -181,5 +184,6 @@ class RadioFedClient(NumPyClient):
             if v["auroc"] is not None:
                 metrics[f"auroc/{lab}"] = v["auroc"]
         self.ctx.record_round(server_round, "evaluate", metrics)
+        release()
         self._send("evaluation_metrics", None, metrics, server_round, fedbn)
         return loss, len(y), metrics

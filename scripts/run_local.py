@@ -53,8 +53,10 @@ def main() -> None:
     runs = ROOT / args.runs
     sec = secrets_file(runs / "secrets.json")
     py = sys.executable
-    common = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONUNBUFFERED": "1"}
-    procs = []
+    common = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONUNBUFFERED": "1", "MALLOC_ARENA_MAX": "2",
+              "FLWR_TELEMETRY_ENABLED": "0"}
+    procs: list[subprocess.Popen] = []
+    specs: list[tuple[list[str], dict, Path]] = []
     agg_env = {
         **common,
         "RADIOFED_DATA_DIR": str(runs / "aggregator"),
@@ -65,9 +67,12 @@ def main() -> None:
         "RADIOFED_ARTIFACTS_DIR": str(ROOT / "artifacts"),
     }
     (runs / "logs").mkdir(parents=True, exist_ok=True)
-    procs.append(subprocess.Popen(
-        [py, "-m", "uvicorn", "services.aggregator.app.main:app", "--port", "8000", "--host", "127.0.0.1"],
-        env=agg_env, cwd=ROOT, stdout=open(runs / "logs" / "aggregator.log", "a"), stderr=subprocess.STDOUT))
+    def spawn(cmd, env, log):
+        return subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=open(log, "a"), stderr=subprocess.STDOUT)
+
+    specs.append(([py, "-m", "uvicorn", "services.aggregator.app.main:app", "--port", "8000", "--host", "127.0.0.1"],
+                  agg_env, runs / "logs" / "aggregator.log"))
+    procs.append(spawn(*specs[-1]))
     time.sleep(4)
     for nid, kind, name, port in NODES:
         env = {
@@ -84,9 +89,9 @@ def main() -> None:
             "RADIOFED_TORCH_THREADS": str(args.threads),
             "RADIOFED_WORKLIST_SIZE": str(args.worklist),
         }
-        procs.append(subprocess.Popen(
-            [py, "-m", "uvicorn", "services.node.app.main:app", "--port", str(port), "--host", "127.0.0.1"],
-            env=env, cwd=ROOT, stdout=open(runs / "logs" / f"{nid}.log", "a"), stderr=subprocess.STDOUT))
+        specs.append(([py, "-m", "uvicorn", "services.node.app.main:app", "--port", str(port), "--host", "127.0.0.1"],
+                      env, runs / "logs" / f"{nid}.log"))
+        procs.append(spawn(*specs[-1]))
     print("RadioFed running: aggregator http://127.0.0.1:8000, nodes :8001-8004. Logs in", runs / "logs")
 
     def shutdown(*_):
@@ -96,11 +101,11 @@ def main() -> None:
 
     signal.signal(signal.SIGTERM, shutdown)
     signal.signal(signal.SIGINT, shutdown)
-    while True:
-        for p in procs:
+    while True:  # restart policy: like docker's "unless-stopped"
+        for i, p in enumerate(procs):
             if p.poll() is not None:
-                print("process exited:", p.args, "code", p.returncode)
-                shutdown()
+                print("process exited, restarting:", p.args[3], "code", p.returncode, flush=True)
+                procs[i] = spawn(*specs[i])
         time.sleep(2)
 
 

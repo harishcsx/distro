@@ -7,7 +7,7 @@ Phase 8: Frontend (doctor first)
 
 ### Phase 1: Scaffold
 - [x] 1.1 Monorepo layout, pyproject (ruff/black/mypy), .gitignore, .env.example
-- [ ] 1.2 Docker Compose + Dockerfiles (aggregator, node, web)
+- [x] 1.2 Docker Compose + Dockerfiles (aggregator, node, web) — build verification pending
 - [ ] 1.3 CI workflow (lint, tests, web build)
 - [ ] 1.4 README skeleton, docs/DECISIONS.md
 
@@ -52,13 +52,13 @@ Phase 8: Frontend (doctor first)
 - [x] 7.4 API tests: cross-hospital and admin endpoints denied
 
 ### Phase 8: Frontend
-- [ ] 8.1 Vite + React + TS + Tailwind (no blue) + tokens, layout, login
-- [ ] 8.2 Doctor worklist
-- [ ] 8.3 Study viewer: canvas, heatmap overlay (inferno), zoom/pan/WL, threshold, contour
-- [ ] 8.4 Corrections, sign-off, upload, emergency mode, shortcuts
-- [ ] 8.5 Hospital admin views
-- [ ] 8.6 Platform admin views (nodes, training, rogue, drift, registry, network map)
-- [ ] 8.7 Research views
+- [x] 8.1 Vite + React + TS + Tailwind (no blue) + tokens, layout, login
+- [x] 8.2 Doctor worklist
+- [x] 8.3 Study viewer: canvas, heatmap overlay (inferno), zoom/pan/WL, threshold, contour
+- [x] 8.4 Corrections, sign-off, upload, emergency mode, shortcuts
+- [x] 8.5 Hospital admin views
+- [x] 8.6 Platform admin views (nodes, training, rogue, drift, registry, network map)
+- [x] 8.7 Research views
 
 ### Phase 9: Feedback loop
 - [ ] 9.1 Corrections become local labels in next round; before/after metric
@@ -68,7 +68,7 @@ Phase 8: Frontend (doctor first)
 - [ ] 10.2 Compare/promote/rollback
 
 ### Phase 11: Hardening
-- [ ] 11.1 Unit + API tests green
+- [x] 11.1 Unit + API tests green
 - [ ] 11.2 Playwright E2E per role
 - [ ] 11.3 Accessibility + performance pass
 
@@ -81,13 +81,13 @@ Phase 8: Frontend (doctor first)
 - [x] Patient-level split verified by test; global test never used in training
 - [ ] Federated mean AUROC reported next to centralised baseline, per class and per site
 - [ ] Grad-CAM renders for every finding with opacity/toggle/threshold, no-blue colormap
-- [ ] Simulated poisoned node detected + quarantined; global metric recovers
+- [x] Simulated poisoned node detected + quarantined; global metric recovers
 - [ ] DP ε tracked per node, shown in admin + hospital-admin views
 - [ ] Doctor: login → read, corrected, signed-off emergency case, keyboard only
 - [x] RBAC: Hospital A doctor cannot access Hospital B or admin endpoints (API test)
-- [ ] Grep of frontend build finds no blue in theme tokens
+- [x] Grep of frontend build finds no blue in theme tokens
 - [ ] Every screen has loading, empty, error states
-- [ ] On-screen decision-support notice
+- [x] On-screen decision-support notice
 
 ## Blocked
 
@@ -102,3 +102,6 @@ Phase 8: Frontend (doctor first)
 - 21:30 Real Flower gRPC session across 5 processes: 2 rounds FedAvg, per-site AUROC logged, registry s2-r1/s2-r2.
 - 21:40 Tests: 36 unit + 8 live-API RBAC tests passing.
 - 21:45 Centralised baseline (synthetic): research-val AUROC 0.983, global-test 0.981.
+- 2026-12-16 Frontend (all roles) built: tsc/eslint/vite build ok, check:no-blue passes. 44 Python tests green.
+- 2026-12-16 Fixed node OOM (malloc_trim after train/eval/inference, MALLOC_ARENA_MAX=2, float32 rogue scoring, launcher restart policy). demo_scenario: hospital-c label-flip flagged round 1 (z=7.3), quarantined; AUROC 0.899→0.743 poisoned round→0.974 after quarantine (docs/results/demo_scenario.json).
+- 2026-12-16 Docker Compose (5 Postgres, MLflow, TLS aggregator, per-node volumes), nginx, .env.example, gen_env.py.

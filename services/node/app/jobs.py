@@ -46,6 +46,9 @@ def submit(rt, kind: str, params: dict, user: str) -> int:
             except Exception as exc:  # noqa: BLE001
                 log.exception("job %s failed", kind)
                 result, status, err = {}, "failed", str(exc)
+        from ml.memory import release
+
+        release()
         with rt.db.SessionLocal() as db:
             job = db.get(Job, jid)
             job.status, job.result_json, job.error = status, json.dumps(result, default=float), err

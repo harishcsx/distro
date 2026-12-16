@@ -30,12 +30,12 @@ def score_updates(
 ) -> list[dict]:
     if not deltas:
         return []
-    stack = np.stack(deltas).astype(np.float64)
-    norms = np.linalg.norm(stack, axis=1)
+    stack = np.stack(deltas).astype(np.float32, copy=False)
+    norms = np.linalg.norm(stack, axis=1).astype(np.float64)
     median_update = np.median(stack, axis=0)
     mnorm = np.linalg.norm(median_update) + 1e-12
-    cos = stack @ median_update / (norms * mnorm + 1e-12)
-    dist = np.linalg.norm(stack - median_update, axis=1)
+    cos = (stack @ median_update).astype(np.float64) / (norms * mnorm + 1e-12)
+    dist = np.array([np.linalg.norm(row - median_update) for row in stack], dtype=np.float64)
     z_norm = _robust_z(norms) if len(deltas) >= 3 else np.zeros(len(deltas))
     z_dist = _robust_z(dist) if len(deltas) >= 3 else np.zeros(len(deltas))
     out = []

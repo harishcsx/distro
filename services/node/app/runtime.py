@@ -29,6 +29,7 @@ from ml.fl.dp import epsilon
 from ml.fl.guard import check_outbound
 from ml.inference import ModelBundle, Predictor
 from ml.labels import LABELS, SEVERITY_RANK
+from ml.memory import release
 from ml.monitoring import drift as driftlib
 from services.common.db import Database
 from services.node.app.config import Settings
@@ -161,8 +162,15 @@ class NodeRuntime:
     def _headers(self) -> dict:
         return {"X-Node-Id": self.node_id, "X-Node-Key": self.s.node_api_key}
 
+    def _verify(self):
+        """Pin the network CA for HTTPS to the aggregator (self-signed in simulation)."""
+        ca = Path(self.s.certs_dir) / "ca.crt"
+        if self.s.aggregator_url.startswith("https") and ca.exists():
+            return str(ca)
+        return True
+
     def agg_get(self, path: str, **kw):
-        with httpx.Client(base_url=self.s.aggregator_url, timeout=60) as c:
+        with httpx.Client(base_url=self.s.aggregator_url, timeout=60, verify=self._verify()) as c:
             r = c.get(path, headers=self._headers(), **kw)
             r.raise_for_status()
             return r
@@ -170,7 +178,7 @@ class NodeRuntime:
     def agg_post_json(self, path: str, payload: dict, kind: str = "heartbeat"):
         sha = check_outbound(kind, None, payload) if kind == "heartbeat" else ""
         body = json.dumps(payload, default=float).encode()
-        with httpx.Client(base_url=self.s.aggregator_url, timeout=30) as c:
+        with httpx.Client(base_url=self.s.aggregator_url, timeout=30, verify=self._verify()) as c:
             r = c.post(path, content=body, headers={**self._headers(), "Content-Type": "application/json"})
         if kind != "heartbeat":
             sha = hashlib.sha256(body).hexdigest()
@@ -244,6 +252,7 @@ class NodeRuntime:
                 )
                 self.joined_sessions.add(session_id)
                 log.info("FL session %s finished", session_id)
+                release()
             except Exception as exc:  # noqa: BLE001
                 log.warning("FL client error: %s", exc)
                 time.sleep(3)
@@ -392,6 +401,8 @@ class NodeRuntime:
                     if self.fl_thread and self.fl_thread.is_alive():
                         break  # training has priority for CPU
                     self.infer_study(sid)
+                if pending:
+                    release()
                 if not pending or (self.fl_thread and self.fl_thread.is_alive()):
                     self.inference_wakeup.wait(5)
                     self.inference_wakeup.clear()
