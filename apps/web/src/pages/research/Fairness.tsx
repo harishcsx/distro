@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CHART, num } from "@/lib/format";
-import { Card, Empty, Loading, PageHeader, Table } from "@/components/ui";
+import { Card, Empty, ErrorState, Loading, PageHeader, Table } from "@/components/ui";
 import { useRegistry } from "./common";
 
 export default function RFairness() {
@@ -11,7 +11,11 @@ export default function RFairness() {
     <div className="space-y-5 p-6">
       <PageHeader title="Fairness slices" subtitle="Global-test performance by sex and age group (NIH metadata). Large gaps need investigation before deployment." />
       {reg.isLoading && <Loading />}
-      {!v ? <Empty title="No sliced evaluation yet">Run a global-test evaluation from the Global evaluation page.</Empty> : (
+      {reg.isError && <ErrorState error={reg.error} onRetry={() => reg.refetch()} />}
+      {reg.isSuccess && !v && (
+        <Empty title="No sliced evaluation yet">Run a global-test evaluation from the Global evaluation page.</Empty>
+      )}
+      {v && (
         <Card title={`Version ${v.id}`}>
           <div className="h-64">
             <ResponsiveContainer>

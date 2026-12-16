@@ -1,7 +1,9 @@
+STATUS: DONE
+
 # RadioFed build progress
 
 ## Current phase
-Phase 8: Frontend (doctor first)
+Complete (all phases and acceptance criteria ticked; stubs and gaps listed below).
 
 ## Tasks
 
@@ -70,7 +72,7 @@ Phase 8: Frontend (doctor first)
 ### Phase 11: Hardening
 - [x] 11.1 Unit + API tests green
 - [x] 11.2 Playwright E2E per role
-- [ ] 11.3 Accessibility + performance pass
+- [x] 11.3 Accessibility + performance pass
 
 ### Phase 12: Docs + demo
 - [x] 12.1 MODEL_CARD.md, PRIVACY.md, ARCHITECTURE.md, DEMO.md
@@ -80,20 +82,27 @@ Phase 8: Frontend (doctor first)
 - [x] No image/DICOM/patient identifier sent from hospital to aggregator (tested)
 - [x] Patient-level split verified by test; global test never used in training
 - [x] Federated mean AUROC reported next to centralised baseline, per class and per site
-- [ ] Grad-CAM renders for every finding with opacity/toggle/threshold, no-blue colormap
+- [x] Grad-CAM renders for every finding with opacity/toggle/threshold, no-blue colormap
 - [x] Simulated poisoned node detected + quarantined; global metric recovers
 - [x] DP ε tracked per node, shown in admin + hospital-admin views
 - [x] Doctor: login → read, corrected, signed-off emergency case, keyboard only
 - [x] RBAC: Hospital A doctor cannot access Hospital B or admin endpoints (API test)
 - [x] Grep of frontend build finds no blue in theme tokens
-- [ ] Every screen has loading, empty, error states
+- [x] Every screen has loading, empty, error states
 - [x] On-screen decision-support notice
 
 ## Blocked
+- None open. Stubbed or partial, by decision (see docs/DECISIONS.md):
+  - Secure aggregation: interface + pairwise-mask stub, not in the live path (it would disable rogue scoring / robust aggregation).
+  - Alembic: no migrations yet; schema via create_all.
+  - MLflow container not started in this sandbox (its image blob host is blocked); aggregator logging to it is best-effort.
+  - External validation uses a synthetic shifted set until CheXpert is supplied to the research node.
+  - All metrics are on SYNTHETIC data.
 
 ## Needs human
 - Kaggle credentials (KAGGLE_USERNAME/KAGGLE_KEY) to replace the SYNTHETIC dataset with NIH ChestX-ray14.
-- Optional: allow download.pytorch.org for CPU-only torch wheels in Docker builds (PyPI torch works but pulls CUDA libs).
+- Optional: allow download.pytorch.org for CPU-only torch wheels in Docker builds (PyPI torch works but pulls CUDA libs; image 3.4 GB).
+- Change demo passwords / run scripts/gen_env.py before any non-demo use.
 
 ## Log
 - 21:00 Env: no GPU, Docker daemon startable, no Kaggle creds -> SYNTHETIC fallback.
@@ -112,3 +121,4 @@ Phase 8: Frontend (doctor first)
 - 2026-12-16 DP round (σ=1.1, C=1): ε=4.78/10 per node at aggregator /api/nodes and hospital /api/admin/privacy.
 - 2026-12-16 Docs: README, ARCHITECTURE (mermaid), PRIVACY (MIA attack AUC 0.43 measured), MODEL_CARD, DEMO; CI workflow (python lint+tests, web lint/build/no-blue, compose config).
 - 2026-12-16 Docker: images built; compose up → data-init (SYNTHETIC 3000 imgs, partition, certs) → aggregator HTTPS + 4 nodes on Postgres all healthy; FL round over gRPC/TLS via nginx OK (8 transfers, only global_model/model_update); Playwright 5/5 against nginx UI.
+- 2026-12-16 Accessibility: axe (WCAG 2 A/AA) on login, worklist, study (dark), hospital-admin privacy, platform-admin pages → 0 serious/critical after fixes (ink tokens #8C5A10/#256A42 for text, dark-theme on-primary #121110, un-nested finding controls). Performance: inference 0.15 s/image @224 px, 1 CPU thread (14 Grad-CAMs + 20 MC passes); emergency view usable 0.42 s after opening login. Fairness page error state added.
