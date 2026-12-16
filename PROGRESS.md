@@ -8,8 +8,8 @@ Phase 8: Frontend (doctor first)
 ### Phase 1: Scaffold
 - [x] 1.1 Monorepo layout, pyproject (ruff/black/mypy), .gitignore, .env.example
 - [x] 1.2 Docker Compose + Dockerfiles (aggregator, node, web) — build verification pending
-- [ ] 1.3 CI workflow (lint, tests, web build)
-- [ ] 1.4 README skeleton, docs/DECISIONS.md
+- [x] 1.3 CI workflow (lint, tests, web build)
+- [x] 1.4 README skeleton, docs/DECISIONS.md
 
 ### Phase 2: Data
 - [x] 2.1 scripts/download_data.py (Kaggle, idempotent, disk check, --subset) with SYNTHETIC fallback
@@ -73,7 +73,7 @@ Phase 8: Frontend (doctor first)
 - [ ] 11.3 Accessibility + performance pass
 
 ### Phase 12: Docs + demo
-- [ ] 12.1 MODEL_CARD.md, PRIVACY.md, ARCHITECTURE.md, DEMO.md
+- [x] 12.1 MODEL_CARD.md, PRIVACY.md, ARCHITECTURE.md, DEMO.md
 
 ## Acceptance criteria
 - [ ] `docker compose up` starts all 5 nodes + frontend from a clean clone
@@ -82,7 +82,7 @@ Phase 8: Frontend (doctor first)
 - [x] Federated mean AUROC reported next to centralised baseline, per class and per site
 - [ ] Grad-CAM renders for every finding with opacity/toggle/threshold, no-blue colormap
 - [x] Simulated poisoned node detected + quarantined; global metric recovers
-- [ ] DP ε tracked per node, shown in admin + hospital-admin views
+- [x] DP ε tracked per node, shown in admin + hospital-admin views
 - [x] Doctor: login → read, corrected, signed-off emergency case, keyboard only
 - [x] RBAC: Hospital A doctor cannot access Hospital B or admin endpoints (API test)
 - [x] Grep of frontend build finds no blue in theme tokens
@@ -109,3 +109,5 @@ Phase 8: Frontend (doctor first)
 - 2026-12-16 Drift: simulate-drift at hospital-b raised prediction-drift alert at aggregator; found false alarm from small-sample PSI, fixed with bias-corrected PSI + test. Rollback s6-r1→s5-r4 verified (200).
 - 2026-12-16 Playwright E2E (5 specs: doctor keyboard-only emergency read/correct/sign-off, doctor UI guard, hospital admin, platform admin, researcher) all pass. Fixed: sign-off dialog Enter hit the Close button (Radix initial focus) → data-autofocus; emergency sign-off confirmation; login node picker focus ring.
 - 2026-12-16 Added node job local_eval (per-site scoring of any version). scripts/report_results.py → docs/results/RESULTS.md: global test mean AUROC baseline 0.981 vs federated s5-r4 0.975 (SYNTHETIC); per site 0.96–0.99.
+- 2026-12-16 DP round (σ=1.1, C=1): ε=4.78/10 per node at aggregator /api/nodes and hospital /api/admin/privacy.
+- 2026-12-16 Docs: README, ARCHITECTURE (mermaid), PRIVACY (MIA attack AUC 0.43 measured), MODEL_CARD, DEMO; CI workflow (python lint+tests, web lint/build/no-blue, compose config).

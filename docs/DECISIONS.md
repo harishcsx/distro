@@ -36,7 +36,7 @@ Every non-obvious choice and every shortcut is recorded here, with the safer-for
 - Each service signs JWTs with its own secret and accepts only tokens with its own `iss`, so a token from Hospital A is rejected by Hospital B and by the aggregator.
 - Access tokens 15 min, refresh 8 h; Argon2 password hashing.
 - Audit log is append-only at the ORM level and **hash-chained** (tamper-evident); chain validity is shown in admin views.
-- Schema is created with SQLAlchemy `create_all` on startup; an Alembic environment is provided for production migrations.
+- Schema is created with SQLAlchemy `create_all` on startup (see Infrastructure: no Alembic migrations yet).
 
 ## Monitoring
 
