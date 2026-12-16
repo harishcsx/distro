@@ -20,7 +20,7 @@ from torch.utils.data import DataLoader
 from ml.data.dataset import ChestXrayDataset
 from ml.fl.dp import clip_and_noise, epsilon
 from ml.fl.guard import check_outbound
-from ml.fl.params import expected_shapes, get_parameters, set_parameters
+from ml.fl.params import expected_shapes, get_parameters, set_parameters, shared_keys
 from ml.labels import LABELS
 from ml.models.calibration import choose_thresholds, fit_temperature, sigmoid
 from ml.models.densenet import build_model
@@ -143,6 +143,10 @@ class RadioFedClient(NumPyClient):
         if attack:
             metrics["attack"] = attack.kind
         out = [(g + d).astype(np.float32) for g, d in zip(global_params, delta)]
+        # Post-processing (does not weaken DP): BatchNorm variances must stay positive.
+        for i, key in enumerate(shared_keys(self.model, fedbn)):
+            if key.endswith("running_var"):
+                out[i] = np.maximum(out[i], 1e-5)
         self.ctx.save_local_state({k: v.clone() for k, v in self.model.state_dict().items()})
         self.ctx.record_round(server_round, "fit", metrics)
         self._send("model_update", out, metrics, server_round, fedbn)

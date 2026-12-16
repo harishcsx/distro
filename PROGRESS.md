@@ -1,55 +1,55 @@
 # RadioFed build progress
 
 ## Current phase
-Phase 1: Scaffold
+Phase 8: Frontend (doctor first)
 
 ## Tasks
 
 ### Phase 1: Scaffold
-- [ ] 1.1 Monorepo layout, pyproject (ruff/black/mypy), .gitignore, .env.example
+- [x] 1.1 Monorepo layout, pyproject (ruff/black/mypy), .gitignore, .env.example
 - [ ] 1.2 Docker Compose + Dockerfiles (aggregator, node, web)
 - [ ] 1.3 CI workflow (lint, tests, web build)
 - [ ] 1.4 README skeleton, docs/DECISIONS.md
 
 ### Phase 2: Data
-- [ ] 2.1 scripts/download_data.py (Kaggle, idempotent, disk check, --subset) with SYNTHETIC fallback
-- [ ] 2.2 Patient-level split + global test + research validation slice
-- [ ] 2.3 Non-IID partition (sizes, Dirichlet α, site effects) into per-node manifests and volumes
-- [ ] 2.4 DICOM ingest with PHI stripping (VOI LUT, MONOCHROME1)
-- [ ] 2.5 DatasetAdapter interface (NIH, CheXpert, folder) + shared label schema
-- [ ] 2.6 Tests: no patient in two splits, global test isolated
+- [x] 2.1 scripts/download_data.py (Kaggle, idempotent, disk check, --subset) with SYNTHETIC fallback
+- [x] 2.2 Patient-level split + global test + research validation slice
+- [x] 2.3 Non-IID partition (sizes, Dirichlet α, site effects) into per-node manifests and volumes
+- [x] 2.4 DICOM ingest with PHI stripping (VOI LUT, MONOCHROME1)
+- [x] 2.5 DatasetAdapter interface (NIH, CheXpert, folder) + shared label schema
+- [x] 2.6 Tests: no patient in two splits, global test isolated
 
 ### Phase 3: Centralised baseline
-- [ ] 3.1 DenseNet-121 (ImageNet weights via HF mirror), 14 sigmoid heads, weighted BCE / focal
-- [ ] 3.2 Train loop with wall-time cap, metrics (AUROC, AUPRC, sens/spec, ECE)
-- [ ] 3.3 Temperature scaling + per-class thresholds (Youden)
-- [ ] 3.4 Baseline saved in registry as `baseline`
+- [x] 3.1 DenseNet-121 (ImageNet weights via HF mirror), 14 sigmoid heads, weighted BCE / focal
+- [x] 3.2 Train loop with wall-time cap, metrics (AUROC, AUPRC, sens/spec, ECE)
+- [x] 3.3 Temperature scaling + per-class thresholds (Youden)
+- [x] 3.4 Baseline saved in registry as `baseline`
 
 ### Phase 4: Federated training
-- [ ] 4.1 Flower client (node) + server (aggregator) over gRPC
-- [ ] 4.2 FedAvg, FedProx, FedBN
-- [ ] 4.3 Per-site + global metrics; model registry with versions, rollback
-- [ ] 4.4 Transfer event log (node, round, direction, bytes, time)
+- [x] 4.1 Flower client (node) + server (aggregator) over gRPC
+- [x] 4.2 FedAvg, FedProx, FedBN
+- [x] 4.3 Per-site + global metrics; model registry with versions, rollback
+- [x] 4.4 Transfer event log (node, round, direction, bytes, time)
 
 ### Phase 5: Privacy & robustness
-- [ ] 5.1 DP (clip + Gaussian noise) with RDP ε accounting per node, budget stop
-- [ ] 5.2 Robust aggregation: median, trimmed mean, Krum, Multi-Krum
-- [ ] 5.3 Rogue-update scoring + quarantine
-- [ ] 5.4 Attack simulation (label flip, noise)
-- [ ] 5.5 Membership-inference test
-- [ ] 5.6 Outbound traffic log + guard; SecAgg interface/stub; TLS certs script
+- [x] 5.1 DP (clip + Gaussian noise) with RDP ε accounting per node, budget stop
+- [x] 5.2 Robust aggregation: median, trimmed mean, Krum, Multi-Krum
+- [x] 5.3 Rogue-update scoring + quarantine
+- [x] 5.4 Attack simulation (label flip, noise)
+- [x] 5.5 Membership-inference test
+- [x] 5.6 Outbound traffic log + guard; SecAgg interface/stub; TLS certs script
 
 ### Phase 6: XAI + inference
-- [ ] 6.1 Grad-CAM / Grad-CAM++ per finding; caption + bbox
-- [ ] 6.2 Uncertainty (MC-dropout/TTA), OOD guard, quality checks
-- [ ] 6.3 Structured impression draft
-- [ ] 6.4 Inference API on node
+- [x] 6.1 Grad-CAM / Grad-CAM++ per finding; caption + bbox
+- [x] 6.2 Uncertainty (MC-dropout/TTA), OOD guard, quality checks
+- [x] 6.3 Structured impression draft
+- [x] 6.4 Inference API on node
 
 ### Phase 7: Auth + RBAC + audit
-- [ ] 7.1 JWT access/refresh, Argon2 hashing
-- [ ] 7.2 RBAC enforced in backend, append-only audit log
-- [ ] 7.3 Seeded demo users per role per node
-- [ ] 7.4 API tests: cross-hospital and admin endpoints denied
+- [x] 7.1 JWT access/refresh, Argon2 hashing
+- [x] 7.2 RBAC enforced in backend, append-only audit log
+- [x] 7.3 Seeded demo users per role per node
+- [x] 7.4 API tests: cross-hospital and admin endpoints denied
 
 ### Phase 8: Frontend
 - [ ] 8.1 Vite + React + TS + Tailwind (no blue) + tokens, layout, login
@@ -77,14 +77,14 @@ Phase 1: Scaffold
 
 ## Acceptance criteria
 - [ ] `docker compose up` starts all 5 nodes + frontend from a clean clone
-- [ ] No image/DICOM/patient identifier sent from hospital to aggregator (tested)
-- [ ] Patient-level split verified by test; global test never used in training
+- [x] No image/DICOM/patient identifier sent from hospital to aggregator (tested)
+- [x] Patient-level split verified by test; global test never used in training
 - [ ] Federated mean AUROC reported next to centralised baseline, per class and per site
 - [ ] Grad-CAM renders for every finding with opacity/toggle/threshold, no-blue colormap
 - [ ] Simulated poisoned node detected + quarantined; global metric recovers
 - [ ] DP ε tracked per node, shown in admin + hospital-admin views
 - [ ] Doctor: login → read, corrected, signed-off emergency case, keyboard only
-- [ ] RBAC: Hospital A doctor cannot access Hospital B or admin endpoints (API test)
+- [x] RBAC: Hospital A doctor cannot access Hospital B or admin endpoints (API test)
 - [ ] Grep of frontend build finds no blue in theme tokens
 - [ ] Every screen has loading, empty, error states
 - [ ] On-screen decision-support notice
@@ -92,5 +92,13 @@ Phase 1: Scaffold
 ## Blocked
 
 ## Needs human
+- Kaggle credentials (KAGGLE_USERNAME/KAGGLE_KEY) to replace the SYNTHETIC dataset with NIH ChestX-ray14.
+- Optional: allow download.pytorch.org for CPU-only torch wheels in Docker builds (PyPI torch works but pulls CUDA libs).
 
 ## Log
+- 21:00 Env: no GPU, Docker daemon startable, no Kaggle creds -> SYNTHETIC fallback.
+- 21:10 Phase 2 data pipeline: synthetic NIH-shaped set (3000 imgs), patient-level non-IID partition, DICOM PHI strip.
+- 21:16 ML core + smoke: DenseNet-121 0.55 s/step @128px CPU; Grad-CAM parity with pytorch-grad-cam corr=1.0.
+- 21:30 Real Flower gRPC session across 5 processes: 2 rounds FedAvg, per-site AUROC logged, registry s2-r1/s2-r2.
+- 21:40 Tests: 36 unit + 8 live-API RBAC tests passing.
+- 21:45 Centralised baseline (synthetic): research-val AUROC 0.983, global-test 0.981.

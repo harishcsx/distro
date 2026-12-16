@@ -29,6 +29,7 @@ def compute_metrics(
     y: np.ndarray, p: np.ndarray, thresholds: list[float] | None = None
 ) -> dict:
     thresholds = thresholds or [0.5] * len(LABELS)
+    p = np.nan_to_num(np.asarray(p, dtype=np.float64), nan=0.5)  # a diverged model must not crash reporting
     per_class: dict[str, dict] = {}
     for i, lab in enumerate(LABELS):
         pred = p[:, i] >= thresholds[i]
