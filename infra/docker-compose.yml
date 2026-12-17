@@ -91,7 +91,7 @@ services:
               "--ssl-certfile", "/certs/server.crt", "--ssl-keyfile", "/certs/server.key"]
     environment:
       RADIOFED_DATA_DIR: /state
-      RADIOFED_DATABASE_URL: postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-aggregator/radiofed
+      RADIOFED_DATABASE_URL: ${AGGREGATOR_DATABASE_URL:-postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-aggregator/radiofed}
       RADIOFED_JWT_SECRET: ${AGGREGATOR_JWT_SECRET:-dev-only-aggregator-jwt-change-me}
       RADIOFED_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-demo-pass}
       RADIOFED_NODE_KEYS: hospital-a=${HOSPITAL_A_KEY:-rfk_dev_a},hospital-b=${HOSPITAL_B_KEY:-rfk_dev_b},hospital-c=${HOSPITAL_C_KEY:-rfk_dev_c},research-institute=${RESEARCH_KEY:-rfk_dev_r}
@@ -133,7 +133,7 @@ services:
       RADIOFED_DISPLAY_NAME: Hospital A
       RADIOFED_NODE_API_KEY: ${HOSPITAL_A_KEY:-rfk_dev_a}
       RADIOFED_JWT_SECRET: ${HOSPITAL_A_JWT_SECRET:-dev-only-hospital-a-jwt-change-me}
-      RADIOFED_DATABASE_URL: postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-hospital-a/radiofed
+      RADIOFED_DATABASE_URL: ${HOSPITAL_A_DATABASE_URL:-postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-hospital-a/radiofed}
     volumes: [data-hospital-a:/data:ro, state-hospital-a:/state, certs-public:/certs:ro]
     ports: ["127.0.0.1:8001:8000"]
   pg-hospital-a: { <<: *pg, volumes: [pg-hospital-a:/var/lib/postgresql/data] }
@@ -147,7 +147,7 @@ services:
       RADIOFED_DISPLAY_NAME: Hospital B
       RADIOFED_NODE_API_KEY: ${HOSPITAL_B_KEY:-rfk_dev_b}
       RADIOFED_JWT_SECRET: ${HOSPITAL_B_JWT_SECRET:-dev-only-hospital-b-jwt-change-me}
-      RADIOFED_DATABASE_URL: postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-hospital-b/radiofed
+      RADIOFED_DATABASE_URL: ${HOSPITAL_B_DATABASE_URL:-postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-hospital-b/radiofed}
     volumes: [data-hospital-b:/data:ro, state-hospital-b:/state, certs-public:/certs:ro]
     ports: ["127.0.0.1:8002:8000"]
   pg-hospital-b: { <<: *pg, volumes: [pg-hospital-b:/var/lib/postgresql/data] }
@@ -161,7 +161,7 @@ services:
       RADIOFED_DISPLAY_NAME: Hospital C
       RADIOFED_NODE_API_KEY: ${HOSPITAL_C_KEY:-rfk_dev_c}
       RADIOFED_JWT_SECRET: ${HOSPITAL_C_JWT_SECRET:-dev-only-hospital-c-jwt-change-me}
-      RADIOFED_DATABASE_URL: postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-hospital-c/radiofed
+      RADIOFED_DATABASE_URL: ${HOSPITAL_C_DATABASE_URL:-postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-hospital-c/radiofed}
     volumes: [data-hospital-c:/data:ro, state-hospital-c:/state, certs-public:/certs:ro]
     ports: ["127.0.0.1:8003:8000"]
   pg-hospital-c: { <<: *pg, volumes: [pg-hospital-c:/var/lib/postgresql/data] }
@@ -175,7 +175,7 @@ services:
       RADIOFED_DISPLAY_NAME: Research Institute
       RADIOFED_NODE_API_KEY: ${RESEARCH_KEY:-rfk_dev_r}
       RADIOFED_JWT_SECRET: ${RESEARCH_JWT_SECRET:-dev-only-research-jwt-change-me}
-      RADIOFED_DATABASE_URL: postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-research/radiofed
+      RADIOFED_DATABASE_URL: ${RESEARCH_DATABASE_URL:-postgresql+psycopg://radiofed:${POSTGRES_PASSWORD:-radiofed-dev-only}@pg-research/radiofed}
     volumes: [data-research:/data:ro, state-research:/state, certs-public:/certs:ro]
     ports: ["127.0.0.1:8004:8000"]
   pg-research: { <<: *pg, volumes: [pg-research:/var/lib/postgresql/data] }

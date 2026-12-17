@@ -16,15 +16,13 @@ Hospitals keep their X-rays. A shared DenseNet-121 learns from all of them throu
 docker compose up --build
 ```
 
-Then open http://localhost:8088. Optional first steps:
+Then open http://localhost:8088. Recommended first step:
 
 ```bash
-cp .env.example .env              # add KAGGLE_USERNAME / KAGGLE_KEY for real NIH data
+python scripts/gen_env.py
 ```
 
-```bash
-python scripts/gen_env.py         # replace dev-only secrets with random ones
-```
+This writes `.env` (never committed) with random secrets and passwords. Then open `.env` and fill in, if you have them: `KAGGLE_USERNAME` and `KAGGLE_KEY` (real NIH data; blank = synthetic) and `AGGREGATOR_DATABASE_URL` (e.g. a Neon connection string pasted as-is; blank = local Postgres). The platform admin password is `ADMIN_PASSWORD` in that file. Hospital databases stay local by default because they hold patient reports.
 
 The first start downloads (or generates) the data, partitions it per node and creates TLS certificates; nodes start once that has finished. Behind a TLS-inspecting proxy, pass its CA as a build secret: `docker compose build --secret id=proxy_ca,src=/path/ca.pem` (or `docker build --secret ...`); it is never stored in an image.
 
@@ -55,7 +53,7 @@ Open http://127.0.0.1:5173.
 | Hospital A / B / C | `doctor.a`, `doctor2.a` (`demo-pass`) | Doctor |
 | Hospital A / B / C | `admin.a` (`demo-pass`) | Hospital admin |
 | Research Institute | `researcher`, `research.admin` (`demo-pass`) | Researcher |
-| Irynt aggregator | `admin` (`admin-demo-pass`, or `ADMIN_PASSWORD` in `.env`) | Platform admin |
+| Irynt aggregator | `admin` (`ADMIN_PASSWORD` from `.env`; `admin-demo-pass` if unset) | Platform admin |
 
 Swap the letter for hospitals B and C. These are demo credentials for a simulated network; change them before any real use.
 

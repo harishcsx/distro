@@ -23,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from ml.data.synthetic import generate  # noqa: E402
+from scripts.envfile import load_env  # noqa: E402
 
 NIH_SLUG = "nih-chest-xrays/data"
 NIH_IMAGES = 112120
@@ -81,6 +82,7 @@ def main() -> None:
     ap.add_argument("--synthetic", action="store_true", help="force SYNTHETIC data")
     ap.add_argument("--size", type=int, default=256)
     args = ap.parse_args()
+    load_env()  # KAGGLE_USERNAME / KAGGLE_KEY from .env, if present
     out = Path(args.out)
     if not args.synthetic and have_kaggle_creds():
         try:

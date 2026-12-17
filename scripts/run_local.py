@@ -20,6 +20,8 @@ import sys
 import time
 from pathlib import Path
 
+from envfile import load_env  # noqa: E402  (scripts/ is on sys.path when run directly)
+
 ROOT = Path(__file__).resolve().parents[1]
 NODES = [
     ("hospital-a", "hospital", "Hospital A", 8001),
@@ -27,6 +29,10 @@ NODES = [
     ("hospital-c", "hospital", "Hospital C", 8003),
     ("research-institute", "research", "Research Institute", 8004),
 ]
+# Optional per-service database URL in .env (e.g. Neon); empty = SQLite file per service.
+DB_VARS = {"aggregator": "AGGREGATOR_DATABASE_URL", "hospital-a": "HOSPITAL_A_DATABASE_URL",
+           "hospital-b": "HOSPITAL_B_DATABASE_URL", "hospital-c": "HOSPITAL_C_DATABASE_URL",
+           "research-institute": "RESEARCH_DATABASE_URL"}
 
 
 def secrets_file(path: Path) -> dict:
@@ -50,11 +56,13 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--worklist", type=int, default=30)
     args = ap.parse_args()
+    load_env()
     runs = ROOT / args.runs
     sec = secrets_file(runs / "secrets.json")
     py = sys.executable
     common = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONUNBUFFERED": "1", "MALLOC_ARENA_MAX": "2",
               "FLWR_TELEMETRY_ENABLED": "0"}
+    common.pop("RADIOFED_DATABASE_URL", None)  # never let one URL leak into every service
     procs: list[subprocess.Popen] = []
     specs: list[tuple[list[str], dict, Path]] = []
     agg_env = {
@@ -65,7 +73,10 @@ def main() -> None:
         "RADIOFED_FL_ADDRESS": "0.0.0.0:8080",
         "RADIOFED_FL_PUBLIC_ADDRESS": "127.0.0.1:8080",
         "RADIOFED_ARTIFACTS_DIR": str(ROOT / "artifacts"),
+        "RADIOFED_DATABASE_URL": os.environ.get(DB_VARS["aggregator"], ""),
     }
+    if os.environ.get("ADMIN_PASSWORD"):
+        agg_env["RADIOFED_ADMIN_PASSWORD"] = os.environ["ADMIN_PASSWORD"]
     (runs / "logs").mkdir(parents=True, exist_ok=True)
     def spawn(cmd, env, log):
         return subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=open(log, "a"), stderr=subprocess.STDOUT)
@@ -88,6 +99,7 @@ def main() -> None:
             "RADIOFED_IMAGE_SIZE": str(args.image_size),
             "RADIOFED_TORCH_THREADS": str(args.threads),
             "RADIOFED_WORKLIST_SIZE": str(args.worklist),
+            "RADIOFED_DATABASE_URL": os.environ.get(DB_VARS[nid], ""),
         }
         specs.append(([py, "-m", "uvicorn", "services.node.app.main:app", "--port", str(port), "--host", "127.0.0.1"],
                       env, runs / "logs" / f"{nid}.log"))
